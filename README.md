@@ -4,7 +4,7 @@ Search inside Khmer palm-leaf manuscripts (សាស្ត្រាស្លឹ�
 
 The [Buddhist Digital Resource Center](https://khmer-manuscripts.bdrc.io/) has put 11,596 of these manuscripts online as photos. You can search their titles. The records we opened say "Etext: Not available", so the text inside can't be searched.
 
-**Status: a first test with one leaf.** Open `docs/index.html`.
+**Status: a first test with two leaves.** Open `docs/index.html`.
 
 ## The idea
 
@@ -29,9 +29,9 @@ The [Buddhist Digital Resource Center](https://khmer-manuscripts.bdrc.io/) has p
 
 Run it: `node test/noise.mjs docs.tsv`. The text was [KSE-Web3K](https://huggingface.co/datasets/Backkh/KSE-Web3K) (CC BY-NC-ND 4.0) and is not stored here.
 
-## The first leaf
+## The leaves
 
-Medicine manual, [MW1FEMC010076](https://library.bdrc.io/show/bdr:MW1FEMC010076), image 9. The AI (Claude) read the repeated words, such as ថ្នាំ, ឱ្យយក and ហាលថ្ងៃ, but not most ingredients or illnesses. A Khmer speaker has confirmed ឬសដូង (hemorrhoids) in lines 1 and 5, and ស្លើកក្រូចឆ្មា (lime leaf) in line 5. They also read ចំពូក (type) before ឬសដូង in line 5: "medicine of the type for hemorrhoids". It fits the meaning best, but its first letter is faint and could be ប. The rest is not checked. **Do not use it as medicine.**
+Medicine manual, [MW1FEMC010076](https://library.bdrc.io/show/bdr:MW1FEMC010076), images 9 and 10. The AI (Claude) read the repeated words, such as ថ្នាំ, ឱ្យយក and ហាលថ្ងៃ, but not most ingredients or illnesses. A Khmer speaker has confirmed ឬសដូង (hemorrhoids) in lines 1 and 5, and ស្លើកក្រូចឆ្មា (lime leaf) in line 5. The word before ឬសដូង in line 5 is បំពូក, written បំពុក on the next leaf (image 10, line 1). A Khmer speaker agrees the first letter looks like ប. We first read it as ចំពូក (type) and changed it after seeing the clearer copy. Its meaning is uncertain: it seems to be a way of treating, because the next remedy is ថ្នាំលាប (medicine to apply). The rest is not checked. **Do not use it as medicine.**
 
 ## Earlier work
 
