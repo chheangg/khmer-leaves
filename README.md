@@ -31,7 +31,7 @@ Run it: `node test/noise.mjs docs.tsv`. The text was [KSE-Web3K](https://hugging
 
 ## The first leaf
 
-Medicine manual, [MW1FEMC010076](https://library.bdrc.io/show/bdr:MW1FEMC010076), image 9. The AI (Claude) read the repeated words, such as ថ្នាំ, ឱ្យយក and ហាលថ្ងៃ, but not most ingredients or illnesses. A Khmer speaker has confirmed one word, ឬសដូង (hemorrhoids), in line 1. The rest is not checked. **Do not use it as medicine.**
+Medicine manual, [MW1FEMC010076](https://library.bdrc.io/show/bdr:MW1FEMC010076), image 9. The AI (Claude) read the repeated words, such as ថ្នាំ, ឱ្យយក and ហាលថ្ងៃ, but not most ingredients or illnesses. A Khmer speaker has confirmed ឬសដូង (hemorrhoids) in lines 1 and 5, and ស្លើកក្រូចឆ្មា (lime leaf) in line 5. The rest is not checked. **Do not use it as medicine.**
 
 ## Earlier work
 
