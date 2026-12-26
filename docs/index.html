@@ -6,18 +6,18 @@ h1{font-size:34px;line-height:1.1;margin:0 0 20px}input{width:100%;font:22px/1.4
 input:focus-visible,a:focus-visible{outline:3px solid #f0b84a;outline-offset:3px}#said{margin:12px 0 28px;min-height:1.5em;color:#c5d1c6}
 img{width:100%;height:auto;min-height:60px;display:block;border-radius:6px;background:#111}.scroll{overflow-x:auto}.scroll img{min-width:900px}
 h2{font:600 24px/1.6 "Noto Serif Khmer","Khmer MN",serif;margin:0 0 8px}ol{font:20px/2 "Noto Serif Khmer","Khmer MN",serif;padding-left:1.6em;margin:20px 0}li{padding:0 10px;border-radius:6px}li.hit{background:#f0b84a;color:#20302a}li::marker{color:#f3efe2}
-.u{opacity:.75}.g{border-bottom:2px dotted}.s{font-size:15px;color:#c5d1c6}a{color:#f0c566}</style>
+.u{opacity:.75}.g{border-bottom:2px dotted}.ok{color:#8fe0a8}.hit .ok{color:inherit;font-weight:600}.s{font-size:15px;color:#c5d1c6}a{color:#f0c566}</style>
 <main><h1>Khmer leaves</h1><input id="q" type="search" lang="km" placeholder="ថ្នាំ" aria-label="Search the leaves"><div id="said" role="status"></div><div id="out"></div></main>
 <script src="engine.js"></script><script src="leaves.js"></script><script>
 const $=i=>document.getElementById(i),el=(t,x,c)=>{const e=document.createElement(t);if(x)e.textContent=x;if(c)e.className=c;return e};
-const plain=s=>Abugida.fold(s.replace(/\[ \]/g,'|').replace(/[()\s]/g,''),'km'),two=s=>{const o=new Set();for(let i=0;i+2<=s.length;i++)if(!s.slice(i,i+2).includes('|'))o.add(s.slice(i,i+2));return o};
+const plain=s=>Abugida.fold(s.replace(/\[ \]/g,'|').replace(/[(){}\s]/g,''),'km'),two=s=>{const o=new Set();for(let i=0;i+2<=s.length;i++)if(!s.slice(i,i+2).includes('|'))o.add(s.slice(i,i+2));return o};
 // the engine always ranks something, so a line only counts if a stretch of it shares most of the letter pairs of the search
 const near=(q,line)=>{const a=two(plain(q)),t=plain(line),n=plain(q).length+2;if(!a.size)return 0;let best=0;for(let i=0;i<t.length;i++){const w=two(t.slice(i,i+n));let k=0;for(const x of a)k+=w.has(x);best=Math.max(best,k/a.size)}return best};
-const docs=LEAVES.flatMap((l,i)=>l.lines.map((t,j)=>({i,j,t}))),index=new Abugida.Index(docs.map(d=>d.t.replace(/[\[\]()]/g,' ')),'km','ours');
+const docs=LEAVES.flatMap((l,i)=>l.lines.map((t,j)=>({i,j,t}))),index=new Abugida.Index(docs.map(d=>d.t.replace(/[\[\](){}]/g,' ')),'km','ours');
 function show(){const q=$('q').value.trim(),hits=q?index.search(q,50).filter(d=>near(q,docs[d].t)>=.5):[];
   $('said').textContent=q?(hits.length?`${hits.length} line${hits.length>1?'s':''} found`:'Nothing found in what has been read so far'):'';
   document.querySelectorAll('li').forEach((li,n)=>li.classList.toggle('hit',hits.includes(n)))}
 for(const l of LEAVES){const s=el('section'),h=el('h2',l.title),b=el('div','','scroll'),im=el('img'),o=el('ol');h.lang=o.lang='km';im.src=l.img;im.alt='Photo of the palm leaf';b.append(im);
-  for(const t of l.lines){const li=el('li');for(const p of t.split(/(\[ \]|\([^)]*\))/))li.append(p==='[ ]'?el('span','⋯','u'):p[0]==='('?el('span',p.slice(1,-1),'g'):p);o.append(li)}
-  const p=el('p','','s'),a=el('a','Buddhist Digital Resource Center');a.href=l.url;p.append('AI draft, not checked. ⋯ not read, dotted: a guess. Photo: ',a,' / EFEO-FEMC.');s.append(h,b,o,p);$('out').append(s)}
+  for(const t of l.lines){const li=el('li');for(const p of t.split(/(\[ \]|\([^)]*\)|\{[^}]*\})/))li.append(p==='[ ]'?el('span','⋯','u'):p[0]==='('||p[0]==='{'?el('span',p.slice(1,-1),p[0]==='('?'g':'ok'):p);o.append(li)}
+  const p=el('p','','s'),a=el('a','Buddhist Digital Resource Center');a.href=l.url;p.append('AI draft. Green: confirmed by a Khmer speaker. Dotted: a guess. ⋯ not read. Photo: ',a,' / EFEO-FEMC.');s.append(h,b,o,p);$('out').append(s)}
 $('q').oninput=show;</script></html>
