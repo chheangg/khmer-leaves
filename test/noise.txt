@@ -1,0 +1,7 @@
+1000 passages of 300 letters, 300 words that occur in exactly one passage
+letters wrong | exact match | word splitter | 2-letter pieces | this engine   (found in first 10 / first)
+  0% | 100 | 100 / 100 | 100 / 88 | 100 / 98
+  4% | 82 | 77 / 77 | 95 / 85 | 94 / 89
+ 10% | 53 | 48 / 48 | 88 / 71 | 87 / 74
+ 20% | 28 | 21 / 21 | 78 / 55 | 75 / 54
+ 30% | 13 | 9 / 9 | 65 / 43 | 59 / 35
