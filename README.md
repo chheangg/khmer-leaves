@@ -1,45 +1,73 @@
 # Khmer leaves
 
-Search inside Khmer palm-leaf manuscripts (សាស្ត្រាស្លឹករឹត), even when some letters were read wrong.
+An open reader and search for Khmer palm-leaf manuscripts (សាស្ត្រាស្លឹករឹត).
 
-The [Buddhist Digital Resource Center](https://khmer-manuscripts.bdrc.io/) has put 11,596 of these manuscripts online as photos. You can search their titles. The records we opened say "Etext: Not available", so the text inside can't be searched.
+Thousands of these manuscripts are online as photos. You can search their titles, but not the words written on them. This project reads the handwriting, so that you can.
 
-**Status: a first test with two leaves.** Open `docs/index.html`.
+**Status: work in progress.** The search page finds 591 manuscripts by title. The reader gets about 88 of 100 clusters right, and no manuscript has passed our bar yet, so no leaf text is published.
 
-## The idea
+## Credits first
 
-1. Read the leaf from the photo.
-2. Search it with the engine from [abugida-search-benchmark](https://github.com/chheangg/abugida-search-benchmark), which was made for misspelled Khmer.
+- **[SleukRith Set](https://github.com/donavaly/SleukRith-Set)**, by Dona Valy, Michel Verleysen, Sophea Chhun and Jean-Christophe Burie (2017): 657 leaves outlined and typed by hand. The reader learned from them. Without this work there would be no reader.
+- **EFEO** and the **FEMC** teams, who saved, catalogued and photographed the manuscripts. The catalogue on the search page is [theirs, on NAKALA](https://nakala.fr) (the record we checked is CC BY 4.0).
+- **[Buddhist Digital Resource Center](https://khmer-manuscripts.bdrc.io/)**, for the Khmer Manuscript Heritage Project photos.
+- **Se Mong Ly** and the **Buddhist Institute**, for the [typed Khmer Tipiṭaka](https://huggingface.co/datasets/siliconwat/khmer-tipitaka-transcription) (CC0), and **[SuttaCentral](https://suttacentral.net)** for the Pali texts.
+- The Khmer reader who checked the reader's work, letter by letter.
 
-## Does search survive reading mistakes?
+## How good is it?
 
-1,000 passages of modern Khmer web text, 300 letters each, and 300 words that occur in only one passage. Found in the first 10 / found first, out of 100:
+Khmer clusters wrong, on leaves the reader was not trained on. Lower is better.
+
+| | Clusters wrong |
+|---|---|
+| **Last exam: 179 leaves, photo only** | **11.8%** |
+| Only bundles it never saw in training | 12.7% |
+
+On 49 short pieces we also tried other open Khmer OCR. None was made for palm leaves:
+
+| This reader | Chakkhu | Tesseract Khmer | khmer-pali-ocr |
+|---|---|---|---|
+| **7.0%** | 55.6% | 91.7% | 95.5% |
+
+(Those pieces are easier for our reader than the exam. [Why](METHOD.md#results).)
+
+- A **cluster** is a letter with its feet and vowels, such as ស្លើ. If any part is wrong, it all counts as wrong.
+- Our bar for publishing a manuscript's text is **5%**. We are not there yet. Until a person has checked that, only its title can be searched.
+- Letters the reader is unsure of are marked. On the exam that was about one in six, and 40% of those were wrong. Of the letters it was sure of, 4.5% were wrong.
+
+The full method, the comparison with other OCR, and what did not work: **[METHOD.md](METHOD.md)**.
+
+## Try it
+
+Open `docs/index.html`. It needs no server.
+
+To read a photo you need the trained models, which are not here yet: SleukRith Set states no licence, and we will ask its authors first. You can train your own with the steps in [METHOD.md](METHOD.md#run-it).
+
+## Search
+
+The search engine comes from [abugida-search-benchmark](https://github.com/chheangg/abugida-search-benchmark), made for misspelled Khmer. It has to cope with reading mistakes, so we tested it on 1,000 modern Khmer passages with letters broken at random. Found in the first 10, out of 100 searches:
 
 | Letters wrong | Exact match | Word splitter | 2-letter pieces | This engine |
 |---|---|---|---|---|
-| 0% | 100 | 100 / 100 | 100 / 88 | 100 / 98 |
-| 4% | 82 | 77 / 77 | 95 / 85 | 94 / 89 |
-| 10% | 53 | 48 / 48 | 88 / 71 | 87 / 74 |
-| 20% | 28 | 21 / 21 | 78 / 55 | 75 / 54 |
-| 30% | 13 | 9 / 9 | 65 / 43 | 59 / 35 |
+| 0% | 100 | 100 | 100 | 100 |
+| 4% | 82 | 77 | 95 | 94 |
+| 10% | 53 | 48 | 88 | 87 |
+| 20% | 28 | 21 | 78 | 75 |
+| 30% | 13 | 9 | 65 | 59 |
 
-- Cutting text into small pieces is what helps. Plain 2-letter pieces do as well as this engine, and better at 30%.
-- The mistakes are random letters in modern Khmer. Real reading mistakes and old spelling will be different.
-- Exact match is only counted as found or not.
+Cutting text into small pieces is what helps; plain 2-letter pieces do as well. Real reading mistakes are not random, so this is only a guide. Run it with `node test/noise.mjs docs.tsv` on text from [KSE-Web3K](https://huggingface.co/datasets/Backkh/KSE-Web3K) (CC BY-NC-ND 4.0, not stored here).
 
-Run it: `node test/noise.mjs docs.tsv`. The text was [KSE-Web3K](https://huggingface.co/datasets/Backkh/KSE-Web3K) (CC BY-NC-ND 4.0) and is not stored here.
+## What is where
 
-## The leaves
-
-Medicine manual, [MW1FEMC010076](https://library.bdrc.io/show/bdr:MW1FEMC010076), images 9 and 10. The AI (Claude) read the repeated words, such as ថ្នាំ, ឱ្យយក and ហាលថ្ងៃ, but not most ingredients or illnesses. A Khmer speaker has confirmed ឬសដូង (hemorrhoids) in lines 1 and 5, and ស្លើកក្រូចឆ្មា (lime leaf) in line 5. The word before ឬសដូង in line 5 is បំពូក, written បំពុក on the next leaf (image 10, line 1). A Khmer speaker agrees the first letter looks like ប. We first read it as ចំពូក (type) and changed it after seeing the clearer copy. Its meaning is uncertain: it seems to be a way of treating, because the next remedy is ថ្នាំលាប (medicine to apply). The rest is not checked. **Do not use it as medicine.**
-
-## Earlier work
-
-- [SleukRith Set](https://github.com/donavaly/SleukRith-Set): 657 annotated pages, by Dona Valy and others.
-- [Valy, Verleysen and Chhun (2019)](https://www.scitepress.org/Papers/2019/75555/75555.pdf) read single cut-out words from it with 3.8% of letters wrong. Whole pages are harder.
-
-We found no full-text search for these manuscripts, but may have missed one.
+| | |
+|---|---|
+| `docs/` | the search page |
+| `reader/` | the handwriting reader; [LETTERS.md](reader/LETTERS.md) says which letters look alike |
+| `library/` | makes the list of titles from the EFEO records |
+| `test/` | tests: `node test/titles.mjs`, `rule.mjs`, `old_spelling.mjs` |
 
 ## Rights
 
-The photos are loaded from BDRC and not copied here. Their reuse terms still need checking. No code licence chosen yet. Written with Claude Code.
+Photos, typed SleukRith text and models are not stored here. The page loads two leaf photos from BDRC, whose manifest says "In Copyright"; they will be removed before this goes public unless BDRC agrees. No code licence chosen yet. Written with Claude Code.
+
+**Do not use the medicine leaves as medicine.**

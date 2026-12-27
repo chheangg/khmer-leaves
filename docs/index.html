@@ -1,23 +1,55 @@
 <!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Khmer leaves</title>
 <style>
-@import url("https://fonts.googleapis.com/css2?family=Noto+Serif+Khmer:wght@400;600&display=swap");
-*{box-sizing:border-box}body{margin:0;background:#20302a;color:#f3efe2;font:17px/1.5 system-ui,sans-serif}main{max-width:1060px;margin:auto;padding:48px 20px}
-h1{font-size:34px;line-height:1.1;margin:0 0 20px}input{width:100%;font:22px/1.4 "Noto Serif Khmer","Khmer MN",serif;padding:14px 18px;border:0;border-radius:10px;background:#f3efe2;color:#20302a}
-input:focus-visible,a:focus-visible{outline:3px solid #f0b84a;outline-offset:3px}#said{margin:12px 0 28px;min-height:1.5em;color:#c5d1c6}
-img{width:100%;height:auto;min-height:60px;display:block;border-radius:6px;background:#111}.scroll{overflow-x:auto}.scroll img{min-width:900px}
-h2{font:600 24px/1.6 "Noto Serif Khmer","Khmer MN",serif;margin:0 0 8px}ol{font:20px/2 "Noto Serif Khmer","Khmer MN",serif;padding-left:1.6em;margin:20px 0}li{padding:0 10px;border-radius:6px}li.hit{background:#f0b84a;color:#20302a}li::marker{color:#f3efe2}
-.u{opacity:.75}.g{border-bottom:2px dotted}.ok{color:#8fe0a8}.hit .ok{color:inherit;font-weight:600}.s{font-size:15px;color:#c5d1c6}a{color:#f0c566}</style>
-<main><h1>Khmer leaves</h1><input id="q" type="search" lang="km" placeholder="ថ្នាំ" aria-label="Search the leaves"><div id="said" role="status"></div><div id="out"></div></main>
-<script src="engine.js"></script><script src="leaves.js"></script><script>
-const $=i=>document.getElementById(i),el=(t,x,c)=>{const e=document.createElement(t);if(x)e.textContent=x;if(c)e.className=c;return e};
-const plain=s=>Abugida.fold(s.replace(/\[ \]/g,'|').replace(/[(){}\s]/g,''),'km'),two=s=>{const o=new Set();for(let i=0;i+2<=s.length;i++)if(!s.slice(i,i+2).includes('|'))o.add(s.slice(i,i+2));return o};
-// the engine always ranks something, so a line only counts if a stretch of it shares most of the letter pairs of the search
-const near=(q,line)=>{const a=two(plain(q)),t=plain(line),n=plain(q).length+2;if(!a.size)return 0;let best=0;for(let i=0;i<t.length;i++){const w=two(t.slice(i,i+n));let k=0;for(const x of a)k+=w.has(x);best=Math.max(best,k/a.size)}return best};
-const docs=LEAVES.flatMap((l,i)=>l.lines.map((t,j)=>({i,j,t}))),index=new Abugida.Index(docs.map(d=>d.t.replace(/[\[\](){}]/g,' ')),'km','ours');
-function show(){const q=$('q').value.trim(),hits=q?index.search(q,50).filter(d=>near(q,docs[d].t)>=.5):[];
-  $('said').textContent=q?(hits.length?`${hits.length} line${hits.length>1?'s':''} found`:'Nothing found in what has been read so far'):'';
-  document.querySelectorAll('li').forEach((li,n)=>li.classList.toggle('hit',hits.includes(n)))}
-for(const l of LEAVES){const s=el('section'),h=el('h2',l.title),b=el('div','','scroll'),im=el('img'),o=el('ol');h.lang=o.lang='km';im.src=l.img;im.alt='Photo of the palm leaf';b.append(im);
-  for(const t of l.lines){const li=el('li');for(const p of t.split(/(\[ \]|\([^)]*\)|\{[^}]*\})/))li.append(p==='[ ]'?el('span','⋯','u'):p[0]==='('||p[0]==='{'?el('span',p.slice(1,-1),p[0]==='('?'g':'ok'):p);o.append(li)}
-  const p=el('p','','s'),a=el('a','Buddhist Digital Resource Center');a.href=l.url;p.append('AI draft. Green: confirmed by a Khmer speaker. Dotted: a guess. ⋯ not read. Photo: ',a,' / EFEO-FEMC.');s.append(h,b,o,p);$('out').append(s)}
-$('q').oninput=show;</script></html>
+body{font:16px/1.5 sans-serif;margin:16px;max-width:1300px}
+input{font-size:20px;padding:6px;width:100%;box-sizing:border-box}
+[lang=km]{font-family:"Khmer MN","Noto Serif Khmer",serif}
+.leaf{position:relative;overflow-x:auto}.leaf div{position:relative;min-width:1200px;overflow:hidden}.leaf img{position:absolute}
+.box{position:absolute;background:#ff06;outline:2px solid #e60}.near{background:none;outline-style:dashed}mark.near{background:#fff3bf;outline:0}
+#hits button{display:block;font:inherit;margin:4px 0;text-align:left}
+ol{font-size:20px;line-height:2.1}li{overflow-wrap:anywhere}mark{background:#fd5}.ok{border-bottom:2px solid #080}
+#pop{position:fixed;z-index:1;background:#fff;border:1px solid #000;padding:4px;pointer-events:none;overflow:hidden}
+#pop div,#hits div{position:relative;overflow:hidden}#pop img,#hits img{position:absolute;max-width:none}
+#kind{font:inherit;padding:4px;margin:8px 0}#list{list-style:none;padding:0;font-size:16px;line-height:1.5}#list li{padding:8px 0;border-top:1px solid #ddd}#list b{font-size:20px;font-weight:normal}#list small{color:#555}#list a{margin-right:8px}
+</style>
+<h1>Khmer leaves</h1>
+<input id="q" type="search" lang="km" aria-label="Search" placeholder="ថ្នាំ">
+<h2>Manuscripts</h2><select id="kind" aria-label="Type"></select><p id="count" role="status"></p><ul id="list"></ul><button id="more" hidden>Show more</button>
+<p>Titles and photos: <a href="https://nakala.fr">École française d’Extrême-Orient</a>, <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>. The numbers open the photos on their site.</p>
+<h2>Leaves</h2><p id="said" role="status"></p><div id="hits"></div><div id="out"></div><div id="pop" hidden></div>
+<script src="engine.js"></script><script src="search.js"></script><script src="leaves.js"></script><script src="titles.js"></script><script>if(location.search==='?draft')document.write('<script src="draft.js"><\/script>')</script><script>
+const $=i=>document.getElementById(i),el=(t,c,x)=>{const e=document.createElement(t);if(c)e.className=c;if(x)e.textContent=x;return e};
+// leaves.js holds checked text only. ?draft also loads the unchecked text, for the people correcting it (that file is not published)
+const find=new Leaves(LEAVES),views=[];
+const around=bs=>[Math.min(...bs.map(b=>b[0])),Math.min(...bs.map(b=>b[1])),Math.max(...bs.map(b=>b[2])),Math.max(...bs.map(b=>b[3]))];
+// a piece of the photo, w pixels wide, with some syllables marked
+function piece(l,[x0,y0,x1,y1],w,marks){const k=w/(x1-x0),d=el('div'),im=el('img');d.style.cssText=`width:${w}px;height:${(y1-y0)*k}px`;im.src=l.img;im.alt='';im.style.cssText=`width:${l.w*k}px;left:${-x0*k}px;top:${-y0*k}px`;d.append(im);
+  for(const b of marks){const m=el('span','box');m.style.cssText=`left:${(b[0]-x0)*k}px;top:${(b[1]-y0)*k}px;width:${(b[2]-b[0])*k}px;height:${(b[3]-b[1])*k}px`;d.append(m)}return d}
+const pad=([a,b,c,d],l,p)=>[Math.max(0,a-p),Math.max(0,b-p),Math.min(l.w,c+p),Math.min(l.h,d+p)];
+// hovering a line shows that part of the leaf, with the syllable under the pointer marked
+function show(l,line,at,near){const r=l.lines[line],b=r[at].box,all=around(r.slice(Math.max(0,at-6),at+7).map(s=>s.box)),p=$('pop'),v=pad(all,l,12),w=Math.min(innerWidth-40,700,(v[2]-v[0])*1.2);
+  p.replaceChildren(piece(l,v,w,[b]));p.hidden=false;const c=near.getBoundingClientRect(),h=p.offsetHeight;p.style.left=Math.max(4,Math.min(innerWidth-p.offsetWidth-4,c.left-w/2))+'px';p.style.top=(c.top>h+8?c.top-h-6:c.bottom+6)+'px'}
+LEAVES.forEach((l,i)=>{const s=el('section'),h=el('h2','',l.title),f=el('div','leaf'),o=el('ol');h.lang=o.lang='km';
+  const crop=l.crop||[0,0,l.w,l.h],d=el('div'),im=el('img');d.style.aspectRatio=`${crop[2]-crop[0]}/${crop[3]-crop[1]}`;im.src=l.img;im.alt='Photo of the palm leaf';
+  const W=crop[2]-crop[0],H=crop[3]-crop[1];im.style.cssText=`width:${l.w/W*100}%;max-width:none;left:${-crop[0]/W*100}%;top:${-crop[1]/H*100}%`;d.append(im);f.append(d);
+  const cells=(l.lines||[]).map((r,j)=>{const li=el('li');const c=r.map((x,k)=>{const e=el('span',x.ok?'ok':'',x.t);e.onmouseenter=e.onclick=()=>show(l,j,k,e);return e});li.append(...c);li.onmouseleave=()=>$('pop').hidden=true;o.append(li);return c});
+  const p=el('p','',l.lines?(l.draft?'Draft, not checked. ':'')+'Green line: confirmed by a Khmer speaker. Photo: ':'The text has not been checked yet, so only the title can be searched. Photo: '),a=el('a','',l.by);a.href=l.url;p.append(a);s.append(h,f,o,p);$('out').append(s);
+  views.push({s,d,cells,mark:b=>{const m=el('span','box');m.style.cssText=`left:${(b[0]-crop[0])/W*100}%;top:${(b[1]-crop[1])/H*100}%;width:${(b[2]-b[0])/W*100}%;height:${(b[3]-b[1])/H*100}%`;d.append(m);return m}})});
+function search(){const q=$('q').value.trim(),hits=find.search(q),named=find.named(q);document.querySelectorAll('.leaf .box').forEach(e=>e.remove());document.querySelectorAll('mark').forEach(e=>e.replaceWith(...e.childNodes));$('hits').replaceChildren();$('pop').hidden=true;
+  const same=hits.filter(h=>!h.mistakes).length;$('said').textContent=q?([hits.length&&`${same} found, ${hits.length-same} similar`,named.length&&`${named.length} by title`].filter(Boolean).join('; ')||'Nothing found in the leaves shown here'):'';const on=new Set([...hits.map(h=>h.leaf),...named]);views.forEach((v,i)=>v.s.hidden=!!q&&!on.has(i));
+  hits.forEach((h,n)=>{const l=LEAVES[h.leaf],v=views[h.leaf],bs=h.at.map(([j,k])=>l.lines[j][k].box);bs.forEach(b=>v.mark(b).classList.toggle('near',!!h.mistakes));
+    for(const[j,k]of h.at){const m=el('mark',h.mistakes?'near':''),e=v.cells[j][k];e.replaceWith(m);m.append(e)}
+    if(n<20){const j=h.at[0][0],mine=h.at.filter(a=>a[0]===j).map(a=>a[1]),r=l.lines[j],a=Math.max(0,mine[0]-4),z=mine.at(-1)+5,b=el('button'),t=el('span','',r.slice(a,z).map(s=>s.t).join(''));t.lang='km';
+      const box=pad(around(r.slice(a,z).map(s=>s.box)),l,10);b.append(piece(l,box,Math.min(innerWidth-60,(box[2]-box[0])*.7),mine.map(k=>r[k].box)),t,` ${l.title}, line ${j+1}${h.mistakes?' (similar)':''}`);b.onclick=()=>v.s.scrollIntoView();$('hits').append(b)}})}
+// the catalogue
+const names=new Titles(TITLES),kinds=new Map();TITLES.forEach(e=>{const k=e.kind?e.kind[1]:'';const x=kinds.get(k)||kinds.set(k,[0,e.kind?e.kind[0]:'No type given']).get(k);x[0]++});
+$('kind').append(new Option(`All types (${TITLES.length})`,'*'),...[...kinds].sort((a,b)=>b[1][0]-a[1][0]).map(([k,[n,en]])=>new Option(`${k} ${en} (${n})`,k)));
+let shown=10;
+function list(){const q=$('q').value.trim(),k=$('kind').value,hits=(q?names.search(q):TITLES.map((_,at)=>({at,mistakes:0}))).filter(h=>k==='*'||(TITLES[h.at].kind?.[1]||'')===k),same=hits.filter(h=>!h.mistakes).length;
+  $('count').textContent=q?`${same} found, ${hits.length-same} similar`:`${hits.length} manuscripts`;$('more').hidden=hits.length<=shown;
+  $('list').replaceChildren(...hits.slice(0,shown).map(h=>{const e=TITLES[h.at],li=el('li'),b=el('b','',e.km[0]||e.la[0]);if(e.km[0])b.lang='km';li.append(b);
+    if(e.km[1]){const s=el('span','',' '+e.km[1]);s.lang='km';li.append(el('small','',' also:'),s)}
+    li.append(el('br'),el('small','',[e.km[0]&&e.la[0],e.kind&&e.kind[0],e.no&&'No. '+e.no,h.mistakes&&'similar'].filter(Boolean).join(' · ')),el('br'));
+    e.parts.forEach(([n,doi,f],i)=>{const a=el('a','',e.parts.length>1?String(n||i+1):'Photos');a.href='https://doi.org/'+doi;a.title=f+' photos';li.append(a)});return li}))}
+$('kind').onchange=()=>{shown=10;list()};$('more').onclick=()=>{shown+=100;list()};
+$('q').oninput=()=>{shown=10;search();list()};list();
+</script></html>

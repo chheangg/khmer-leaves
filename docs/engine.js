@@ -44,6 +44,7 @@ class Index {
   search(q, k = 10) { const score = new Map(), tiny = this.short && one(q, this.lang);
     for (const f of this.fields) for (const t of f.once ? new Set(f.cut(q, this.lang)) : f.cut(q, this.lang)) { if (tiny && f.once && !this.short(t)) continue; const p = f.post.get(t); if (!p) continue; const df = p.length / 2, idf = Math.log(1 + (f.used - df + .5) / (df + .5));
       for (let i = 0; i < p.length; i += 2) score.set(p[i], (score.get(p[i]) || 0) + idf * p[i + 1] / (p[i + 1] + 1.2 * (.25 + .75 * f.len[p[i]] / f.avg))); }
+    this.scores = score; // added here: docs/search.js needs the scores, not only the order
     const r = [...score].sort((a, b) => Math.abs(b[1] - a[1]) > 1e-6 ? b[1] - a[1] : a[0] - b[0]).slice(0, tiny ? 1000 : k).map(x => x[0]);
     if (tiny) { const e = norm(q).trim(), has = r.map(i => norm(this.docs[i]).includes(e)); return [...r.filter((_, i) => has[i]), ...r.filter((_, i) => !has[i])].slice(0, k); }
     return r; } }
