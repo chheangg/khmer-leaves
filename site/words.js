@@ -28,7 +28,7 @@ en: {why1: 'Most palm-leaf manuscripts online are only photos. We teach a comput
   missing: "This photo did not load.",
   openthere: "Open on NAKALA",
   asleep: "EFEO’s photo site is closed until 4 January. The original will show here when it opens again.",
-  draft: "Read by machine and translated by AI. Nobody has checked either yet, and […] marks what we could not follow. Press a line of Khmer to turn it over and see it on the original.",
+  draft: "Read by machine and translated by AI. Nobody has checked either yet, and words we could not follow are left in Khmer. Press a line of Khmer to turn it over and see it on the original.",
   flip: "Turn all over",
   unflip: "Turn all back",
   near: "Similar spellings",
