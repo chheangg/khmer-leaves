@@ -13,7 +13,7 @@ from scipy import ndimage as nd
 READER = '2026-12-29'  # which reader wrote the text: corrections people make belong to one reading
 WIDE, SURE = 3000, .85
 CARE = 'ថ្នាំ|ថ្នាំ|តម្រា|តំរា|តម្រ|មន្ត|មន្ដ|យ័ន្ត|យ័ន្ដ|យន្ត|គាថា|ស្នេហ៍|អំពើ|ក្បួន|រម្ងាប់|រំងាប់'  # cures, spells and manuals of ritual or lucky days: a misread letter could mislead, so these stay out
-OUT = {'1FEMC033202': 'ritual', '1FEMC039072': 'too faded', '1FEMC035738': 'smudged, notes between the lines'}  # left out after looking at the photo
+OUT = {'1FEMC039072': 'too faded', '1FEMC035738': 'smudged, notes between the lines'}  # left out after looking at the photo
 MISSED = {'1FEMC036897'}  # the reader did not see a whole line of these
 # shown first, with an English title (ours, unchecked)
 FIRST = {'1FEMC031159': 'The first awakening, a life of the Buddha', '1FEMC030209': 'Sutra on Nirvana', '1FEMC033688': 'Sutra on Blessings', '1FEMC034320': 'Lady Subhadra',
@@ -82,6 +82,13 @@ def pages(folder, no, photo):
     return {'p': int(p[1]), 'of': n[0]} if n and p and int(p[1]) <= n[0] else {}
 
 
+def others(site, no):
+    """r: the other pages that have text, from make_pages.py, as [first, last, first, last, ...]"""
+    n = sorted(int(f.stem) for f in (site / 'text' / no).glob('*.json')); r = []
+    for p in n: r[-1:] = [p] if r and r[-1] == p - 1 else [*r[-1:], p, p]
+    return {'r': r} if r else {}
+
+
 def record(folder, no):
     """Title from BDRC's record, without the page range some of them end with."""
     text = lambda r: (folder / f'{r}.ttl').read_text(errors='ignore') if (folder / f'{r}.ttl').exists() else ''
@@ -116,7 +123,7 @@ if __name__ == '__main__':
             for f in (site / 'leaves' / f'{no}.webp', site / 'leaves' / f'{no}-s.webp', site / 'text' / f'{no}.json'): f.unlink(missing_ok=True)
             old.pop(no); continue
         t = lay_out(rows[no], at); (site / 'text' / f'{no}.json').write_text(json.dumps(t, ensure_ascii=False, separators=(',', ':')))
-        out.append({'no': no, 'title': km, 'la': la, 'en': FIRST.get(no, ''), 'w': at['w'], 'h': at['h'], 'n': sum(map(len, t['lines'])), 'u': sum(g[0] < SURE * 100 for l in t['guess'] for g in l), **pages(meta, no, rows[no]['photo']), **({'c': len(fixes[no])} if no in fixes else {}), **({'e': 1} if Path(site, 'text/en', no + '.json').exists() else {})})  # c: letters changed when it was compared with the photo. e: there is an English translation, site/text/en/<no>.json
+        out.append({'no': no, 'title': km, 'la': la, 'en': FIRST.get(no, ''), 'w': at['w'], 'h': at['h'], 'n': sum(map(len, t['lines'])), 'u': sum(g[0] < SURE * 100 for l in t['guess'] for g in l), **pages(meta, no, rows[no]['photo']), **({'c': len(fixes[no])} if no in fixes else {}), **({'e': 1} if Path(site, 'text/en', no + '.json').exists() else {}), **others(site, no)})  # c: letters changed when it was compared with the photo. e: there is an English translation, site/text/en/<no>.json
         inside.append(['|'.join(c['t'] for c in l) for l in t['lines']])
     done.write_text(json.dumps(old))
     (site / 'leaves.js').write_text('// Whole leaves with their photo. Text read by machine, not checked by a person. Photos and titles: BDRC, public domain and CC0. Made by library/make_leaves.py\n'
