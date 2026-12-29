@@ -64,10 +64,10 @@ Claude compared the reader's text with the photo and changed a letter only where
 |---|---|
 | Blind trial, 6 typed leaves, 1,237 clusters | 8.5% wrong became 7.1% |
 | Its 22 changes | 19 right, 2 wrong, 1 made no difference |
-| Then on 267 leaves of the site, 72,496 clusters | 3,423 changed (4.7%), 2,444 of them marked unsure; 96 of the 3,423 are letters the reader had skipped |
+| Then on all 369 leaves of the site, 100,612 clusters | 4,763 changed (4.7%), 3,404 of them marked unsure; 141 are letters the reader had skipped |
 
 - Five of the 19 right changes removed marks from one line that was not writing. Six leaves are few.
-- The 267 leaves have no typed text, so nobody knows how many of those changes are right. On some Pali leaves Claude also used its memory of known texts, which can hide the scribe's own spelling.
+- The 369 leaves have no typed text, so nobody knows how many of those changes are right. On some Pali leaves Claude also used its memory of known texts, which can hide the scribe's own spelling.
 - Every change and its reason is in [corrections.json](../library/corrections.json). A Khmer reader found three of them; no person has checked the rest.
 
 ## The earlier reader
