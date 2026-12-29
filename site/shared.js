@@ -23,7 +23,7 @@ function bundle(high) { const s = el('span', 'side'), l = el('span', 'lv'); l.st
 const seen = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) { e.target.classList.add('in'); seen.unobserve(e.target) } }), {rootMargin: '0px 0px -6% 0px'});
 const arrive = (e, i = 0) => { e.classList.add('come'); e.style.setProperty('--i', i); seen.observe(e); return e };
 // visits, counted by GoatCounter without cookies; nothing is loaded or shown while COUNTER is empty
-const COUNTER = '';
+const COUNTER = 'chheangg';
 if (COUNTER && location.hostname.endsWith('github.io')) { const s = document.createElement('script'); s.async = true; s.dataset.goatcounter = `https://${COUNTER}.goatcounter.com/count`; s.src = 'https://gc.zgo.at/count.js'; document.head.append(s) }
 function start(draw) {
   const say = () => { W = WORDS[lang]; document.documentElement.lang = lang; document.documentElement.translate = false; document.querySelectorAll('[data-t]').forEach(e => e.textContent = W[e.dataset.t]); document.querySelectorAll('[data-a]').forEach(e => e.ariaLabel = W[e.dataset.a]);
