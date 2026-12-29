@@ -1,11 +1,12 @@
 // One manuscript. With a read leaf: the whole photo, the same leaf in clear letters under it, and the text, where every piece turns over to show its own photo.
-const l = await full(LEAVES.find(x => x.no === params.get('b'))), e = l ? null : TITLES.find(x => key(x) === params.get('m')); let part = 0, leaf = 1, files = null, tries = 0, turned = false;
+const l = await full(LEAVES.find(x => x.no === params.get('b'))), e = l ? null : TITLES.find(x => key(x) === params.get('m')); const tale = l?.e ? await fetch(`text/en/${l.no}.json`).then(r => r.ok ? r.json() : null).catch(() => null) : null; // the English, line by line; {…} is Khmer that could not be followed
+let part = 0, leaf = 1, files = null, tries = 0, turned = false;
 const words = s => s.map((c, i) => (c.gap && i ? ' ' : '') + c.t).join('');
 // what a cut-out shows: a little to each side, or the whole gap up to the next letter, which may hold one the reader skipped
 const near = ({j, a, b, box}) => { const s = l.lines[j], w = (box[2] - box[0]) / (b - a) * 2.5, p = a ? box[0] - s[a - 1].box[2] : 0, q = b < s.length ? s[b].box[0] - box[2] : 0; return [box[0] - Math.max(12, p < w ? p : 0), box[2] + Math.max(12, q < w ? q : 0)] };
 const pieces = l ? l.lines.flatMap((s, j) => l.cut[j].map((a, i) => { const b = l.cut[j][i + 1] ?? s.length; return {j, i, a, b, box: spot(s, a, b), t: words(s.slice(a, b))} })) : [];
 const facts = rows => $('facts').replaceChildren(...rows.filter(r => r[1]).flatMap(([a, b]) => { const d = el('dd'); d.append(b); return [el('dt', '', a), d] })), out = (t, u) => { const a = el('a', '', t); a.href = u; return a };
-const lines = l ? l.lines.map((s, j) => ({j, box: spot(s, 0, s.length)})) : [], spots = [...pieces, ...lines], english = () => lang === 'en' && l && ENGLISH[l.no];
+const lines = l ? l.lines.map((s, j) => ({j, box: spot(s, 0, s.length)})) : [], spots = [...pieces, ...lines], english = () => lang === 'en' && tale;
 let on = -1; function point(n) { on = n; document.querySelectorAll('.on').forEach(x => x.classList.remove('on')); const own = spots[n]; document.querySelectorAll(`[data-n="${n}"]${own ? `, #copy [data-line="${own.j}"]` : ''}`).forEach(x => x.classList.add('on')); const m = $('mark'), p = spots[n]; if (!m) return; m.hidden = !p; if (p) m.style.cssText = `left:${p.box[0] / l.w * 100}%;top:${p.box[1] / l.h * 100}%;width:${(p.box[2] - p.box[0]) / l.w * 100}%;height:${(p.box[3] - p.box[1]) / l.h * 100}%` }
 // clear letters on the leaf: one size for all, letters as close as in print, and space only where the scribe left it:
 // every group of words starts where it starts on the real leaf

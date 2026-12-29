@@ -115,7 +115,7 @@ if __name__ == '__main__':
             for f in (site / 'leaves' / f'{no}.webp', site / 'leaves' / f'{no}-s.webp', site / 'text' / f'{no}.json'): f.unlink(missing_ok=True)
             old.pop(no); continue
         t = lay_out(rows[no], at); (site / 'text' / f'{no}.json').write_text(json.dumps(t, ensure_ascii=False, separators=(',', ':')))
-        out.append({'no': no, 'title': km, 'la': la, 'en': FIRST.get(no, ''), 'w': at['w'], 'h': at['h'], 'n': sum(map(len, t['lines'])), 'u': sum(g[0] < SURE * 100 for l in t['guess'] for g in l), **pages(meta, no, rows[no]['photo']), **({'c': len(fixes[no])} if no in fixes else {})})  # c: letters changed when it was compared with the photo
+        out.append({'no': no, 'title': km, 'la': la, 'en': FIRST.get(no, ''), 'w': at['w'], 'h': at['h'], 'n': sum(map(len, t['lines'])), 'u': sum(g[0] < SURE * 100 for l in t['guess'] for g in l), **pages(meta, no, rows[no]['photo']), **({'c': len(fixes[no])} if no in fixes else {}), **({'e': 1} if Path(site, 'text/en', no + '.json').exists() else {})})  # c: letters changed when it was compared with the photo. e: there is an English translation, site/text/en/<no>.json
         inside.append(['|'.join(c['t'] for c in l) for l in t['lines']])
     done.write_text(json.dumps(old))
     (site / 'leaves.js').write_text('// Whole leaves with their photo. Text read by machine, not checked by a person. Photos and titles: BDRC, public domain and CC0. Made by library/make_leaves.py\n'
