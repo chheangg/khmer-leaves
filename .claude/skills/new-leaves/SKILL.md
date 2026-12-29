@@ -51,7 +51,7 @@ Read `proofreading.md`, then go through both sets of sheets. About 1 gap in 10 i
 Corrections improve the text on the site. They did **not** improve the reader when it was taught with them (6.72% before, 6.73% after), so do not promise that.
 
 ## 5. Translate
-Read `translating.md`. Translate **after** patching, from the rebuilt text in `site/text/<no>.json`, into `site/english.js`.
+Read `translating.md`. Translate **after** patching, from the rebuilt text in `site/text/<no>.json`, into `site/text/en/<no>.json`, then build again so the leaf is marked as translated.
 
 ## 6. Check and publish
 - `for t in titles rule old_spelling closest; do node test/$t.mjs & done; wait`

@@ -58,7 +58,7 @@ The names in [`library/english.txt`](../library/english.txt) are our own transla
 
 ## English text of the leaves
 
-[`site/english.js`](../site/english.js) holds the eleven leaves in English, one line for each line on the leaf. An AI translated the machine's reading, so mistakes of both are in it, and nobody has checked it. `[…]` marks what could not be followed. The chant on leaf 1FEMC032107 and the closing verse on 1FEMC034004 are known Pali texts, which made them easier to follow; the code of conduct (1FEMC030525) and 1FEMC033688 are the least certain.
+[`site/text/en/`](../site/text/en) holds 260 leaves in English, one string for each line on the leaf. An AI translated the machine's reading, so mistakes of both are in it, and nobody has checked it. `{…}` holds Khmer that could not be followed, as it stands on the leaf: about 6% of the text on a typical leaf, and up to a third on the hardest. Seven leaves are not translated because too little of them could be understood.
 
 Browser translation is switched off on the site: it guesses word by word and invents sentences.
 

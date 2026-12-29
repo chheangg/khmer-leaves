@@ -1,6 +1,6 @@
 # Translating a leaf into English
 
-Source: `site/text/<no>.json` (after corrections). Output: one entry in `site/english.js`, one string per written line.
+Source: `site/text/<no>.json` (after corrections). Output: `site/text/en/<no>.json`, a JSON list with one string per written line.
 
 1. **Read the whole leaf first.** Who is speaking, to whom, and which story, rule or chant is it? A leaf usually starts and stops in the middle of a sentence; let it.
 2. **Read old spellings by sound.** ហ្យើ = ហើយ, ព្យី = ពី, រ added after a vowel, a last consonant written as a foot (ព្រះប្ទា = ព្រះបាទ, a king's title).
