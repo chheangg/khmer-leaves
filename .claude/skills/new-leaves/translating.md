@@ -12,3 +12,5 @@ Source: `site/text/<no>.json` (after corrections). Output: `site/text/en/<no>.js
 8. If a word makes no sense, the reader may have skipped or misread a letter. Look at the photo and correct the reading first.
 
 Check with a script: same number of lines as the Khmer, and every `{…}` found on that leaf.
+
+**Never soften, improve or leave out in silence.** The English says what the leaf says, also when it is violent, sexual, cruel or insulting: one plain, factual sentence, no more vivid than the Khmer and no milder. If a passage is not translated in full, say so in that line in square brackets, such as [two phrases here are not translated], and name the page in your report.

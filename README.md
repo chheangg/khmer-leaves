@@ -10,9 +10,10 @@ Thousands of these manuscripts are online as photos. You can search their titles
 
 ## Where it stands
 
+- **Books are on shelves by subject**, from suttas to fortune-telling. BDRC names a subject for only a few, so an AI sorted them by title ([`library/kinds.json`](library/kinds.json)); nobody has checked it.
 - **Title search works**, over 5,403 manuscripts at the Buddhist Digital Resource Center whose records we checked to be open and scanned.
 - **The reader gets about 9 in 10 clusters right** on leaves it never trained on. A cluster is a letter with its feet and vowels, such as ស្លើ.
-- **514 whole leaves can be read and searched on the site**, next to their photos. A machine read them and nobody has checked the text yet; the site says so on every one. An AI compared the text with the photo and changed [about 6,500 letters](library/corrections.json). An AI translated 493 of them into English. Twelve books, among them all those on the front page, have been read from cover to cover, and eleven of them are in English on every page with text; the twelfth, 965 pages long, is being translated. Outside the first leaf the text has not been compared with the photo.
+- **521 whole leaves can be read and searched on the site**, next to their photos. A machine read them and nobody has checked the text yet; the site says so on every one. An AI compared 514 of them with the photo and changed [about 6,500 letters](library/corrections.json). An AI translated 493 of them into English. Twelve books, among them all those on the front page, have been read from cover to cover, and eleven of them are in English on every page with text; the twelfth, 965 pages long, is being translated. Outside the first leaf the text has not been compared with the photo.
 - **Anyone can correct the text** on the [annotate page](https://chheangg.github.io/khmer-leaves/annotate.html), where the reader has already filled everything in. [About the reader](https://chheangg.github.io/khmer-leaves/model.html), and a [short paper](https://chheangg.github.io/khmer-leaves/paper.html) on all of it.
 
 | Clusters wrong | |
