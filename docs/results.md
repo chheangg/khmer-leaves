@@ -120,7 +120,20 @@ These are checking lines, so our own figure is on the kind side; on the exam it 
 
 None of the others was made for palm leaves, so this says that leaves need their own reader, not that those are bad at their own job. Each got every piece prepared in three ways, and its best way counts.
 
-Closest earlier work: Valy, Verleysen and Chhun ([2019](https://www.scitepress.org/Papers/2019/75555/75555.pdf)) read single words, already cut out of the same leaves, with 3.80% of letters and 11.81% of words wrong. That is a different task and a different split, so the numbers cannot be compared directly. A 2026 paper by Nguyen and others ([TrOCR on Khmer palm leaves](https://doi.org/10.1007/978-981-92-7411-6_13)) is not open, and we have not read it.
+**The closest earlier work** is Dona Valy's PhD thesis (*Document Image Analysis and Text Recognition on Khmer Historical Manuscripts*, UCLouvain, January 2020), by the maker of the SleukRith Set. Both readers learned from that set.
+
+| Letters wrong | Valy | **Ours** |
+|---|---|---|
+| **From the whole photo** | 35.30% | **6.6%** |
+| Lines given | 7.81% (short pieces also given) | 6.5% |
+| Single words cut out by hand | 3.80% (words wrong: 11.81%) | 3.3% (words wrong: 11.9%), on 481 other words, by an older reader |
+
+- **Not the same test.** Valy keeps about 30 to 40% of the samples for testing, and the thesis does not say whether scribes in the test also appear in training. Ours is 87 leaves, 63 of them from bundles never seen in training. We trained on 514 of the 657 leaves, more than Valy did. Letters may not be counted in quite the same way.
+- **The big gap is in cutting, not in reading.** Valy cuts each line into pieces of up to four clusters at the gaps between letters, and the thesis itself puts the 35.30% down to that step. We read the whole line at once, so there is nothing to cut.
+- **What we do that the thesis lists as future work:** a language model after the reader, and finding lines with a neural network.
+- **What the thesis does that we do not:** the reader is also taught where each letter sits, from the hand-drawn outlines (a "glyph-class map"). In Valy's test that took letters wrong from 3.88% to 3.80%. We use the outlines to find lines and to paste rare clusters, not to teach the line reader.
+
+A 2026 paper by Nguyen and others ([TrOCR on Khmer palm leaves](https://doi.org/10.1007/978-981-92-7411-6_13)) is not open, and we have not read it.
 
 ## Limits
 

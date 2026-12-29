@@ -11,7 +11,9 @@ rows = {r['photo']: r for f in sorted(read.parent.glob('read*.jsonl')) for l in 
 whole = {d.name for d in books.iterdir() if d.is_dir() and (n := pages('data/bdmeta', d.name, f'{d.name}-0001.jpg').get('of')) and all(f'{d.name}-{p:04d}.jpg' in rows for p in range(1, n + 1))}
 for r in rows.values():
     if r['photo'].split('-')[0] not in whole: continue
-    no, p = r['photo'][:-4].split('-'); im = Image.open(books / no / r['photo']); k = WIDE / im.width; to = site / 'text' / no / f'{int(p)}.json'
+    no, p = r['photo'][:-4].split('-'); to = site / 'text' / no / f'{int(p)}.json'
+    if not (books / no / r['photo']).exists(): kept += to.exists(); continue  # photo deleted to save room; its text was written before
+    im = Image.open(books / no / r['photo']); k = WIDE / im.width
     r['lines'] = [l for l in r['lines'] if len(l) > 2]; all_ = [c for l in r['lines'] for c in l]
     if len(r['lines']) < 2 or len(all_) < 40 or statistics.mean(c['sure'] for c in all_) < .75: to.unlink(missing_ok=True); out += 1; continue
     t = lay_out(r, dict(k=k, x0=0, y0=0, w=WIDE)); col = lambda l, i: [c['box'][i] for c in l]

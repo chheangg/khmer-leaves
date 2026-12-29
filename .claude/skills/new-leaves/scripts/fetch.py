@@ -39,7 +39,9 @@ def one(i):
     if 'StatusWithdrawn' in w: return 'withdrawn',{}
     m=meta('MW'+i)
     if m is None: return 'no title record',{}
-    if 'StatusWithdrawn' in m: return 'withdrawn',{}
+    if 'StatusWithdrawn' in m:  # BDRC merged this catalogue card into a newer one; the scans (W) are still open and released
+        new=re.search(r'adm:replaceWith\s+bdr:(MW\w+)',m); m=meta(new[1]) if new else None
+        if not m or 'StatusWithdrawn' in m or 'StatusReleased' not in m: return 'withdrawn',{}
     T=re.findall(r'"([^"]*)"@km(?![-\w])',m); mat=re.findall(r'bdo:material\s+bdr:(\w+)',m)
     if mat and 'PalmLeaf' not in mat[0]: return 'not palm leaf ('+mat[0]+')',{}
     pg=re.findall(r'volumePagesTotal\s+(\d+)',w); why='no photo'
