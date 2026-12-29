@@ -12,12 +12,17 @@ const link = (page, o) => { const p = new URLSearchParams(Object.entries(o).filt
 function marked(t, q) { const out = el('span'), on = []; if (q) for (let i = t.indexOf(q); i >= 0; i = t.indexOf(q, i + q.length)) on.push([i, i + q.length]);
   let i = 0, last = null; for (const [g] of t.matchAll(/[ក-ឳ](?:្[ក-ឳ]|[ា-៑៓៝])*|[^]/gu)) { const z = i + g.length, hit = on.some(([a, b]) => i < b && z > a); if (!last || last.hit !== hit) { last = {hit, e: el(hit ? 'mark' : 'span')}; out.append(last.e) } last.e.textContent += g; i = z }
   return out }
+// a leaf's text comes only when it is needed
+LEAVES.forEach(l => { l.img = `leaves/${l.no}.webp`; l.small = `leaves/${l.no}-s.webp`; l.url = `https://library.bdrc.io/show/bdr:W${l.no}` });
+const full = async l => l && (l.cut ? l : Object.assign(l, await (await fetch(`text/${l.no}.json`)).json()));
+// the box around some letters
+const spot = (s, a = 0, b = s.length) => { const x = s.slice(a, b).map(c => c.box); return [Math.min(...x.map(b => b[0])), Math.min(...x.map(b => b[1])), Math.max(...x.map(b => b[2])), Math.max(...x.map(b => b[3]))] };
 // a tied bundle seen from its long side, as thick as asked
 function bundle(high) { const s = el('span', 'side'), l = el('span', 'lv'); l.style.height = Math.max(3, Math.round(high)) + 'px'; s.ariaHidden = true; s.append(el('span', 'cv'), l, el('span', 'cv'), el('span', 'cd a'), el('span', 'cd b')); return s }
 // things that arrive when they are first seen
 const seen = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) { e.target.classList.add('in'); seen.unobserve(e.target) } }), {rootMargin: '0px 0px -6% 0px'});
 const arrive = (e, i = 0) => { e.classList.add('come'); e.style.setProperty('--i', i); seen.observe(e); return e };
 function start(draw) {
-  const say = () => { W = WORDS[lang]; document.documentElement.lang = lang; document.querySelectorAll('[data-t]').forEach(e => e.textContent = W[e.dataset.t]); document.querySelectorAll('[data-a]').forEach(e => e.ariaLabel = W[e.dataset.a]);
+  const say = () => { W = WORDS[lang]; document.documentElement.lang = lang; document.documentElement.translate = false; document.querySelectorAll('[data-t]').forEach(e => e.textContent = W[e.dataset.t]); document.querySelectorAll('[data-a]').forEach(e => e.ariaLabel = W[e.dataset.a]);
     if ($('q')) $('q').ariaLabel = $('q').placeholder = W.search; const b = $('lang'); b.textContent = lang === 'km' ? 'English' : 'ខ្មែរ'; b.lang = lang === 'km' ? 'en' : 'km'; draw() };
   $('lang').onclick = () => { lang = lang === 'km' ? 'en' : 'km'; try { localStorage.lang = lang } catch { } document.startViewTransition && !still ? document.startViewTransition(say) : say() }; say() }

@@ -1,75 +1,99 @@
 """Real leaves for the site: cut out of BDRC's photo, with the reader's text and where each letter stands.
-python library/make_leaves.py data/femc_photos/new data/femc_photos/read2.jsonl site
+python library/make_leaves.py <reader's output .jsonl> <folder of BDRC records .ttl> site <folder of photos> [...]
+Can be run again: a leaf already cut out is not cut again. Only whole leaves in colour, open to all in BDRC's record, are used.
 Photos: Buddhist Digital Resource Center with FEMC and Cambodia's Ministry of Culture and Fine Arts. Their policy puts
-scanned manuscripts in the public domain (https://www.bdrc.io/access-policies/). Only whole leaves are used."""
-import json, statistics, sys
+scanned manuscripts in the public domain (https://www.bdrc.io/access-policies/)."""
+import json, re, statistics, sys
+from concurrent.futures import ProcessPoolExecutor
 from pathlib import Path
 import numpy as np
 from PIL import Image, ImageFilter
 from scipy import ndimage as nd
 
-# record number: title in the catalogue (its page range left out), Latin title, English (ours, unchecked)
-WHOLE = {
-    '1FEMC031159': ('បឋមសម្ពោធិ', '', 'The first awakening, a life of the Buddha'),
-    '1FEMC030209': ('និព្វានសូត្រ', '', 'Sutra on Nirvana'),
-    '1FEMC033688': ('មង្គុល្លសូត', 'maṅgull Sūt', 'Sutra on Blessings'),
-    '1FEMC034320': ('នាងសុភទ្រា បេត្តវនី', 'nāṅsubhadrā', 'Lady Subhadra'),
-    '1FEMC031791': ('វិន័្យបរិវាស្សខន្ទ', '', 'Monks’ rules: the time of probation'),
-    '1FEMC030525': ('ច្បាប់ត្រីនេតិ', '', 'Chbab Trineti, a code of conduct'),
-    '1FEMC034004': ('ក្រុងមលិន', '', 'Krong Malin'),
-    '1FEMC033371': ('មុង្គលវិវាត', '', 'The wedding blessing'),
-    '1FEMC030841': ('ភួងមាល័យ', '', 'Phuong Malai'),
-    '1FEMC032739': ('តិមេរ', '', 'Timer (a name)'),
-    '1FEMC032107': ('កាសព្វ មោគ្គល្លាន ចុន', '', 'Kassapa, Moggallana and Cunda')}
-photos, read, site = Path(sys.argv[1]), Path(sys.argv[2]), Path(sys.argv[3])
-WIDE = 3000
-(site / 'leaves').mkdir(exist_ok=True)
-rows = {r['photo'].split('-')[0]: r for r in map(json.loads, read.open())}
-out = []
-for no, (km, la, en) in WHOLE.items():
-    im = Image.open(photos / rows[no]['photo']).convert('RGB')
-    k = WIDE / im.width
-    im = im.resize((WIDE, round(im.height * k)), Image.LANCZOS)
-    lit = nd.gaussian_filter(np.asarray(im).max(2).astype(float), 1.5) > 62
-    lab, n = nd.label(nd.binary_opening(lit, iterations=4))
-    leaf = lab == 1 + np.argmax(nd.sum(lit, lab, range(1, n + 1)))
+READER = '2026-12-28'  # which reader wrote the text: corrections people make belong to one reading
+WIDE, SURE = 3000, .85
+CARE = 'ថ្នាំ|ថ្នាំ|តម្រា|តំរា|តម្រ|មន្ត|មន្ដ|យ័ន្ត|យ័ន្ដ|យន្ត|គាថា|ស្នេហ៍|អំពើ'  # cures and spells: a misread letter could mislead, so these stay out
+# shown first, with an English title (ours, unchecked)
+FIRST = {'1FEMC031159': 'The first awakening, a life of the Buddha', '1FEMC030209': 'Sutra on Nirvana', '1FEMC033688': 'Sutra on Blessings', '1FEMC034320': 'Lady Subhadra',
+         '1FEMC031791': 'Monks’ rules: the time of probation', '1FEMC030525': 'Chbab Trineti, a code of conduct', '1FEMC034004': 'King Milinda', '1FEMC033371': 'The wedding blessing',
+         '1FEMC030841': 'Phuong Malai', '1FEMC032739': 'Timer (a name)', '1FEMC032107': 'Kassapa, Moggallana and Cunda'}
+
+
+def cut_out(photo, site, no):
+    """The leaf without its black background; says where it was on the photo, and how much of its outline is there."""
+    im = Image.open(photo).convert('RGB'); k = WIDE / im.width; im = im.resize((WIDE, round(im.height * k)), Image.LANCZOS)
+    a = np.asarray(im); lit = nd.gaussian_filter(a.max(2).astype(float), 1.5) > 62
+    lab, n = nd.label(nd.binary_opening(lit, iterations=4)); leaf = lab == 1 + np.argmax(np.bincount(lab.ravel())[1:])
     # only real holes stay open: dark letters must not become see-through
-    gaps, n = nd.label(~leaf)
-    many, ids = np.bincount(gaps.ravel(), minlength=n + 1), np.arange(n + 1)
-    light = nd.mean(np.asarray(im).max(2), gaps, ids)
-    edge = np.unique(np.concatenate([gaps[0], gaps[-1], gaps[:, 0], gaps[:, -1]]))
-    fill = (ids > 0) & ((many < 130) | (light > 45)) & ~np.isin(ids, edge)
-    leaf |= fill[gaps]
-    y, x = np.where(leaf)
-    x0, y0, x1, y1 = x.min(), y.min(), x.max() + 1, y.max() + 1
-    alpha = Image.fromarray((nd.binary_erosion(leaf) * 255).astype('uint8')).filter(ImageFilter.GaussianBlur(1))
-    im.putalpha(alpha)
-    im = im.crop((x0, y0, x1, y1))
-    im.save(site / 'leaves' / f'{no}.webp', quality=80, method=6)
-    im.resize((1300, round(im.height * 1300 / im.width)), Image.LANCZOS).save(site / 'leaves' / f'{no}-s.webp', quality=78, method=6)
-    lines, folio = [], ''
-    for line in rows[no]['lines']:
-        s = [{'t': c['t'], 'box': [round(c['box'][0] * k - x0), round(c['box'][1] * k - y0), round(c['box'][2] * k - x0), round(c['box'][3] * k - y0)]} for c in line]
-        wide = statistics.median(c['box'][2] - c['box'][0] for c in s)
-        gap = [0] + [b['box'][0] - a['box'][2] for a, b in zip(s, s[1:])]
-        # one or two letters alone in the left margin are the leaf's own number
-        for n in (1, 2):
-            if len(s) > n + 5 and gap[n] > wide and s[n - 1]['box'][2] < im.width * .075:
-                folio, s, gap = ''.join(c['t'] for c in s[:n]), s[n:], [0] + gap[n + 1:]
-                break
+    gaps, n = nd.label(~leaf); many, ids = np.bincount(gaps.ravel(), minlength=n + 1), np.arange(n + 1); light = nd.mean(a.max(2), gaps, ids)
+    edge = np.unique(np.concatenate([gaps[0], gaps[-1], gaps[:, 0], gaps[:, -1]])); leaf |= ((ids > 0) & ((many < 130) | (light > 45)) & ~np.isin(ids, edge))[gaps]
+    y, x = np.where(leaf); x0, y0, x1, y1 = (int(v) for v in (x.min(), y.min(), x.max() + 1, y.max() + 1))
+    # whole: no end torn off, no bite out of an edge. Compared with a smooth outline of the same leaf
+    own = leaf[y0:y1, x0:x1]; cols = own.any(0); top = np.where(cols, own.argmax(0), 0); low = np.where(cols, own.shape[0] - own[::-1].argmax(0), 0); xs = np.arange(own.shape[1])
+    line = lambda v: np.polyval(np.polyfit(xs[::20], nd.median_filter(v, 401)[::20], 3), xs)
+    bite = max(float(np.percentile(top - line(top), 98.5)), float(np.percentile(line(low) - low, 98.5))) / own.shape[0]
+    end = max(own[:, 25].size - own[:, 25:60].any(1).sum(), own[:, -25].size - own[:, -60:-25].any(1).sum()) / own.shape[0]
+    im.putalpha(Image.fromarray((nd.binary_erosion(leaf) * 255).astype('uint8')).filter(ImageFilter.GaussianBlur(1))); im = im.crop((x0, y0, x1, y1))
+    im.save(site / 'leaves' / f'{no}.webp', quality=80, method=4); im.resize((1300, round(im.height * 1300 / im.width)), Image.LANCZOS).save(site / 'leaves' / f'{no}-s.webp', quality=78, method=4)
+    return dict(k=k, x0=x0, y0=y0, w=im.width, h=im.height, bite=round(bite, 3), end=round(float(end), 3), touches=x0 == 0 or x1 == WIDE)
+
+
+def lay_out(row, at):
+    """Letters placed on the cut-out leaf; pieces short enough to be shown large, cut at the widest gaps."""
+    k, x0, y0, W = at['k'], at['x0'], at['y0'], at['w']; lines, cuts, guess = [], [], []
+    for line in row['lines']:
+        s = [{'t': c['t'], 'box': [round(c['box'][0] * k - x0), round(c['box'][1] * k - y0), round(c['box'][2] * k - x0), round(c['box'][3] * k - y0)], 'g': [round(c['sure'] * 100), c.get('or', '')]} for c in line]
+        wide = statistics.median(c['box'][2] - c['box'][0] for c in s); gap = [0] + [b['box'][0] - a['box'][2] for a, b in zip(s, s[1:])]
+        for n in (1, 2):  # one or two letters alone in the left margin are the leaf's own number
+            if len(s) > n + 5 and gap[n] > wide and s[n - 1]['box'][2] < W * .075: s, gap = s[n:], [0] + gap[n + 1:]; break
         for c, g in zip(s, gap):
-            if g > wide * .8:
-                c['gap'] = 1
-        # pieces short enough to be shown large: cut at the widest gap until none is over 37% of the leaf
+            if g > wide * .8: c['gap'] = 1
+
         def cut(a, b):
-            if s[b - 1]['box'][2] - s[a]['box'][0] <= im.width * .37:
-                return [a]
-            mid = lambda i: abs((s[i]['box'][0] - s[a]['box'][0]) / (s[b - 1]['box'][2] - s[a]['box'][0]) - .5)
-            i = max(range(a + 3, b - 3), key=lambda i: gap[i] - wide * 3 * mid(i))
-            return cut(a, i) + cut(i, b)
-        lines.append({'s': s, 'cut': cut(0, len(s))})
-    out.append({'no': no, 'title': km, 'la': la, 'en': en, 'folio': folio, 'img': f'leaves/{no}.webp', 'small': f'leaves/{no}-s.webp', 'w': im.width, 'h': im.height,
-                'url': f'https://library.bdrc.io/show/bdr:W{no}', 'lines': [l['s'] for l in lines], 'cut': [l['cut'] for l in lines]})
-    print(no, im.size, 'folio', folio, 'pieces', [len(l['cut']) for l in lines])
-head = '// Whole leaves with their photo. Text read by machine, not checked by a person. Photos: BDRC, public domain. Made by library/make_leaves.py\n'
-(site / 'leaves.js').write_text(head + 'globalThis.LEAVES=' + json.dumps(out, ensure_ascii=False, separators=(',', ':')).replace('},{"no"', '},\n{"no"') + ';\n')
+            long = s[b - 1]['box'][2] - s[a]['box'][0]
+            if long <= W * .37 or b - a < 8: return [a]
+            i = max(range(a + 3, b - 3), key=lambda i: gap[i] - wide * 3 * abs((s[i]['box'][0] - s[a]['box'][0]) / long - .5)); return cut(a, i) + cut(i, b)
+        cuts.append(cut(0, len(s))); guess.append([c.pop('g') for c in s]); lines.append(s)
+    return dict(lines=lines, cut=cuts, guess=guess)
+
+
+def record(folder, no):
+    """Title from BDRC's record, without the page range some of them end with."""
+    text = lambda r: (folder / f'{r}.ttl').read_text(errors='ignore') if (folder / f'{r}.ttl').exists() else ''
+    t, a = text('MW' + no), text('W' + no)
+    m = re.search(r'skos:prefLabel\s+([^;]*?)\s*[;.]\s*\n', t); names = dict((l, n) for n, l in re.findall(r'"([^"]*)"@([\w-]+)', m[1])) if m else {}
+    tidy = lambda n: re.sub(r'\s*\([^)]*(?:-|–)[^)]*\)\s*$', '', n).strip()
+    return tidy(names.get('km') or names.get('pi-Khmr') or names.get('pi-khmr') or ''), names.get('km-x-twktt', '').strip(), 'AccessOpen' in a
+
+
+def one(job):
+    no, photo, site, old = job
+    try: return no, old or cut_out(photo, site, no)
+    except Exception as e: return no, dict(error=str(e))
+
+
+if __name__ == '__main__':
+    read, meta, site, *folders = map(Path, sys.argv[1:]); done = read.parent / 'cut.json'; old = json.loads(done.read_text()) if done.exists() else {}
+    rows = {}
+    for r in map(json.loads, read.open()): rows[r['photo'].split('-')[0]] = r
+    where = {no: next(f / r['photo'] for f in folders if (f / r['photo']).exists()) for no, r in rows.items()}
+    for d in ('leaves', 'text'): (site / d).mkdir(exist_ok=True)
+    with ProcessPoolExecutor(2) as pool:
+        for no, at in pool.map(one, [(no, where[no], site, old.get(no)) for no in rows]): old[no] = at
+    done.write_text(json.dumps(old)); out, inside, left = [], [], {}
+    for no in [*(n for n in FIRST if n in rows), *sorted(n for n in rows if n not in FIRST)]:
+        at = old[no]; km, la, is_open = record(meta, no); all_ = [c for l in rows[no]['lines'] for c in l]
+        why = ('cut failed' if 'error' in at else 'not open' if not is_open else 'no Khmer title' if not km else 'medicine or magic' if re.search(CARE, km) else None if no in FIRST else 'photo cuts the leaf' if at['touches'] else 'torn' if at['bite'] > .07 or at['end'] > .3
+               else 'too little text' if len(rows[no]['lines']) < 3 or len(all_) < 90 else 'reader too unsure' if sum(c['sure'] for c in all_) / len(all_) < .8 else None)
+        if why:
+            left.setdefault(why, []).append(no)
+            for f in (site / 'leaves' / f'{no}.webp', site / 'leaves' / f'{no}-s.webp', site / 'text' / f'{no}.json'): f.unlink(missing_ok=True)
+            old.pop(no); continue
+        t = lay_out(rows[no], at); (site / 'text' / f'{no}.json').write_text(json.dumps(t, ensure_ascii=False, separators=(',', ':')))
+        out.append({'no': no, 'title': km, 'la': la, 'en': FIRST.get(no, ''), 'w': at['w'], 'h': at['h'], 'n': sum(map(len, t['lines'])), 'u': sum(g[0] < SURE * 100 for l in t['guess'] for g in l)})
+        inside.append(['|'.join(c['t'] for c in l) for l in t['lines']])
+    done.write_text(json.dumps(old))
+    (site / 'leaves.js').write_text('// Whole leaves with their photo. Text read by machine, not checked by a person. Photos and titles: BDRC, public domain and CC0. Made by library/make_leaves.py\n'
+                                    f"globalThis.READER='{READER}';globalThis.LEAVES=[\n" + ',\n'.join(json.dumps(o, ensure_ascii=False, separators=(',', ':')) for o in out) + '];\n')
+    (site / 'text' / 'all.json').write_text(json.dumps(inside, ensure_ascii=False, separators=(',', ':')))
+    print(len(out), 'leaves,', sum(o['n'] for o in out), 'letters,', sum(o['u'] for o in out), 'unsure; left out:', {k: len(v) for k, v in left.items()}); (read.parent / 'left_out.json').write_text(json.dumps(left))
