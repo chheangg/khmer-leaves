@@ -12,7 +12,7 @@ for f in [a for a in sys.argv[1:] if a != '--write']:
                 j, i, was, now, why = [*row, ''][:5]; l = T.get(no, []); l = l[j] if 0 <= j < len(l) else []
                 ok = bool(now) and 0 < i < len(l) if not was else 0 <= i < len(l) and l[i]['t'] == was and was != now
                 if not ok or any(not '\u1780' <= c <= '\u17ff' for c in now): bad.append((os.path.basename(f), no, row)); continue
-                if any(o[:2] == [j, i] and (not o[2]) == (not was) for o in old): same += 1; continue
+                if any(o[:2] == [j, i] and (o[3] == now if not was else bool(o[2])) and (not o[2]) == (not was) for o in old): same += 1; continue
                 old.append([j, i, was, now, why]); new += 1
 print(new, 'new,', same, 'already there,', len(bad), 'refused'); [print('  refused', *b) for b in bad[:30]]
 if '--write' in sys.argv:
