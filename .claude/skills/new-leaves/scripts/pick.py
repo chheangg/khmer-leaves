@@ -1,4 +1,4 @@
-"""Which manuscripts to fetch next: groups the open titles by work, leaves out cures and spells.
+"""Which manuscripts to fetch next: groups the open titles by work, cures, spells and manuals are a group of their own.
 python pick.py   needs data/work/ia_list.json (see SKILL.md), writes data/work/groups.json"""
 import os; ROOT = os.path.abspath(os.path.join(os.path.dirname(os.path.abspath(__file__)), *['..'] * 4)); S = ROOT + '/data/work/'; os.makedirs(S, exist_ok=True); os.chdir(ROOT)
 S_ = S
@@ -169,11 +169,11 @@ buddhagun|sutta|ពុទ្ធគុ,គុណកែវបិដក,គុន�
 pakavatt|vinaya|បកវត្ត
 sutta-other|sutta|សូត្រ,សូត្ត,សុត្ត,សុតន្ត'''
 W=[(a,b,[s(n(x)) for x in c.split(',')]) for a,b,c in (l.split('|') for l in W.split('\n'))]
-CAP={'chbab-other':9,'jataka-other':12,'lboek':9,'an-other':15,'sutta-other':14,'preah-vong':12,'chau-other':8,'vess-kan':6,'chronicle':8,'law':8,'sangayana3':3,'dhammapada':4}
+CAP={'chbab-other':9,'jataka-other':12,'lboek':9,'an-other':15,'sutta-other':14,'preah-vong':12,'chau-other':8,'vess-kan':6,'chronicle':8,'law':8,'sangayana3':3,'dhammapada':4,'craft':400}
 ok_words=[s(x) for x in ('អវិជ្ជា','ហង្សយន្ត','ហង្សយ័ន្ត','មហាជាតិ')]
 MED=['ថ្នាំ','ថ្នាម','តម្រា','តំរា','រោគ','ជំងឺ','ឱសថ','ដម្ងឺ','កុមារអាឡ','ពិសពុល']
 MAG=['មន្ត','រម្ងាប','រំងាប','យន្ត','យ័ន្ត','យ័ន្ដ','អាគម','វិជ្ជា','ធ្នូ','គាថាអា','គ្រោះ','យាម','មើល','ទាយ','សាបព','បណ្ដាសា','កាឡកិណី','រាសី','ហោរា','អារក្ខ','ខ្មោចព្រាយ','ស្នេហ៍','កាត់ឆុត','សំពៅ','ក្រឡា','ពិធី','សែន','លាបាប','ទីពិសា','ជីវិទាន','ជិវិទាន','មហាមេឃ','នគរធាន','ឧណ្ហ','អាធារណ','ទំនា','ទុំនា','តារតក់','ខ្វាន់','សិទ្ធិការ','សិទ្ធីការ','សិទ្ធការ','ទីនាំង','ឱង្កា','អាគ្នេយ','ជីពចរ','ជីបចរ','សម្ពង្ស','ចេកមាស','សំម្នែហ','ដង្ហើមរស់','វិវាទ្ទ','អុជ','ដាំដើមឈើ','ក្រុងពាលី','ហ៊ានប៊ុន','ធជគ្គកម្ម','សព្វវិធ្យា']
-def drop(t):
+def craft(t):  # cures, spells, fortune-telling, manuals: wanted like any other book (the owner's decision, 29 Dec 2026)
     for w in ('អវិជ្ជា','ហង្សយន្ត','ហង្សយ័ន្ត','សុពារស្យិាម'): t=t.replace(w,'')
     if any(w in t for w in MED): return 'medicine'
     if any(w in t for w in MAG): return 'magic/divination'
@@ -196,9 +196,8 @@ if __name__=='__main__':
     for i,raw in D.items():
         if not i.startswith('1FEMC03'): notcol+=1; continue
         if i in have: already+=1; continue
-        t=n(raw); r=drop(re.sub('[\u200b\\s]','',raw))
-        if r: left[r]+=1; continue
-        k=kind(t)
+        t=n(raw); r=craft(re.sub('[\u200b\\s]','',raw))
+        k=kind(t) or (r and ('craft',r))
         if not k: un[t]+=1; continue
         G[k].append((i,raw))
     print('have',already,'film',notcol,'left',left,'unclassified',sum(un.values()))

@@ -1,6 +1,6 @@
 // Home: the opened bundle, the leaves on the wall, and the shelf of kinds
-const GROUPS = [['buddhism', ['Philosophy', 'Anisang', 'Jātaka', 'Pali', 'Sūtra', 'Religious stories', 'Vinaya (Discipline)', 'Texts for meditation', 'Abhidharma', 'Biographies']], ['literature', ['Classic novels', 'Traditional accounts', 'Moral stories']], ['law', ['Codes of conduct', 'Ancient codes', 'Proverbs']], ['other', []]];
-GROUPS[3][1] = order.filter(k => !GROUPS.some(g => g[1].includes(k))); GROUPS.forEach(g => g[1] = g[1].filter(k => kinds.has(k)).sort((a, b) => kinds.get(b).n - kinds.get(a).n));
+const GROUPS = [['buddhism', ['sutta', 'vinaya', 'abhidhamma', 'anisang', 'jataka', 'kammatthan', 'vessantara', 'buddha-life', 'chant']], ['literature', ['tale', 'chbab', 'lboek', 'reamker']], ['learning', ['grammar', 'cosmology', 'chronicle']], ['manuals', ['magic', 'manual', 'medicine', 'other']]];
+GROUPS.forEach(g => g[1] = g[1].filter(k => kinds.has(k)).sort((a, b) => (a === 'other') - (b === 'other') || kinds.get(b).n - kinds.get(a).n)); const all = g => g[1].reduce((a, k) => a + (k === 'other' ? 0 : kinds.get(k).n), 0), most = Math.max(...GROUPS.map(all));
 const fan = $('fan'), turn = [9, 7, 5, 8, 1, 6, 2, 4, 0];
 fan.append(...turn.map((n, i) => { const im = el('img'); im.src = i === turn.length - 1 ? LEAVES[n].img : LEAVES[n].small; im.alt = ''; im.style.setProperty('--n', turn.length - 1 - i); return im }));
 const open = x => fan.style.setProperty('--open', x);
@@ -15,6 +15,6 @@ start(() => {
   const long = LEAVES.filter(l => l.of), sum = String(long.reduce((a, l) => a + l.of, 0)).replace(/\B(?=(\d{3})+$)/, lang === 'km' ? '\u00a0' : ','); $('why2').textContent = W.why2(num(long.length), num(sum));
   if (visits) { $('visits').textContent = W.visits(num(visits)); $('visits').hidden = false }
   $('all').textContent = W.allleaves(num(LEAVES.length)); $('all').hidden = LEAVES.length < 12; $('all').href = link('search.html', {kind: 'photo'});
-  $('shelf').hidden = !kinds.size; $('groups').replaceChildren(...GROUPS.map(([g, ks], i) => { const s = el('section'), t = el('div', 'stack'), ul = el('ul'); t.append(arrive(bundle(ks.reduce((a, k) => a + kinds.get(k).n, 0) / (innerWidth > 900 ? 2 : 5)), i));
+  $('groups').replaceChildren(...GROUPS.map(([g, ks], i) => { const s = el('section'), t = el('div', 'stack'), ul = el('ul'); t.append(arrive(bundle(all([g, ks]) / most * (innerWidth > 900 ? 190 : 70)), i));
     ul.append(...ks.map(k => { const li = el('li'), a = el('a', '', kindName(k)); a.href = link('search.html', {kind: k}); a.append(el('small', '', num(kinds.get(k).n))); if (about(k)) a.title = about(k); li.append(a); return li })); s.append(t, el('h3', '', W.groups[g]), ul); return s })) });
 if (COUNTER) fetch(`https://${COUNTER}.goatcounter.com/counter/TOTAL.json`).then(r => r.json()).then(r => { visits = String(r.count).replace(/\D/g, ''); $('visits').textContent = W.visits(num(visits)); $('visits').hidden = false }).catch(() => { });

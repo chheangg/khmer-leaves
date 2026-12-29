@@ -10,7 +10,7 @@ Run everything from the repo root. Scripts are in `.claude/skills/new-leaves/scr
 ## Rules that do not bend
 - **Only what BDRC marks `AccessOpen` and `StatusReleased`.** Not open, withdrawn or unclear: leave it out. `fetch.py` checks each record.
 - **Never publish** SleukRith photos, its typed text, or models trained on it: no licence.
-- **Leave out cures, spells, divination and ritual manuals** (`CARE` in `library/make_leaves.py`, `drop()` in `pick.py`): a misread letter could mislead someone.
+- **Leave nothing out for its subject.** Cures, spells, fortune-telling and ritual manuals belong in the library like any other book (the owner's decision). Pages of cures say they are not medical advice.
 - A leaf that only the photo shows to be unfit (a rite, too faded, notes between the lines) goes in `OUT` in `library/make_leaves.py`, with the reason.
 - **Never ask the owner to label or correct leaves.**
 - Every machine reading, AI correction and AI translation is called that on the page. Nobody has checked them.
@@ -40,6 +40,8 @@ It cuts the leaf from its black background, drops torn leaves and those with too
 **Cutting correctly.** Look at each new leaf on the page, wide and at phone size:
 - The whole outline is there, no black corners, no second leaf, no letters lost at the edge.
 - A strip in the text list must not slice a letter. `near()` in `site/read.js` widens a strip over the gap beside it. If a letter is still cut in half, **the reader has probably skipped it**: the text is missing it too. Fix the text (step 4), not only the picture.
+
+Then `python3 library/make_kinds.py`, always last: it puts every leaf on its shelf. New titles need a subject in `library/kinds.json`; without one they stand under "Not sorted yet".
 
 ## 4. Patch the reading
 ```

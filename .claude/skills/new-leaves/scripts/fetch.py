@@ -1,9 +1,9 @@
 """One photo from each chosen manuscript, only if BDRC marks it open and released. Slow on purpose; can be stopped and started again.
-python fetch.py [how many]   photos go to data/femc_photos/more, notes to data/work/fetch_log.jsonl"""
+python fetch.py [how many] [only this group, such as craft]   photos go to data/femc_photos/more, notes to data/work/fetch_log.jsonl"""
 import os; ROOT = os.path.abspath(os.path.join(os.path.dirname(os.path.abspath(__file__)), *['..'] * 4)); S = ROOT + '/data/work/'; os.makedirs(S, exist_ok=True); os.chdir(ROOT)
 import json,os,re,subprocess,sys,time,collections,shutil
 sys.path.insert(0,os.path.dirname(os.path.abspath(__file__)))
-from pick import drop,n,s,CAP,have,P
+from pick import n,s,CAP,have,P
 O=P+'more/'; B=ROOT+'/data/bdmeta/'; os.makedirs(O,exist_ok=True); os.makedirs(B,exist_ok=True)
 MAX=int(sys.argv[1]) if len(sys.argv)>1 else 400
 LOG=S+'fetch_log.jsonl'
@@ -41,9 +41,6 @@ def one(i):
     if m is None: return 'no title record',{}
     if 'StatusWithdrawn' in m: return 'withdrawn',{}
     T=re.findall(r'"([^"]*)"@km(?![-\w])',m); mat=re.findall(r'bdo:material\s+bdr:(\w+)',m)
-    for t in T:
-        r=drop(re.sub('[\u200b\\s]','',t))
-        if r: return 'title in record: '+r,{'titles':T}
     if mat and 'PalmLeaf' not in mat[0]: return 'not palm leaf ('+mat[0]+')',{}
     pg=re.findall(r'volumePagesTotal\s+(\d+)',w); why='no photo'
     for p in('0012','0009'):
@@ -56,7 +53,7 @@ def one(i):
         if c in('401','403') or b'nsufficient' in b[:2000]: return 'no rights',{}
         why='no photo ('+c+')'
     return why,{}
-G=[(a,b,list(map(tuple,v)),CAP.get(a,3)) for a,b,v in json.load(open(S+'groups.json'))['groups']]
+G=[(a,b,list(map(tuple,v)),CAP.get(a,3)) for a,b,v in json.load(open(S+'groups.json'))['groups'] if len(sys.argv)<3 or a==sys.argv[2]]
 got=collections.Counter(x['work'] for x in done.values() if x['r']=='ok'); tit=collections.Counter(s(n(x['title'])) for x in done.values() if x['r']=='ok')
 N=sum(got.values()); size=sum(x.get('bytes',0) for x in done.values()); why='ran out of candidates'
 row=0
