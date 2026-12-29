@@ -58,7 +58,7 @@ The names in [`library/english.txt`](../library/english.txt) are our own transla
 
 ## English text of the leaves
 
-[`site/text/en/`](../site/text/en) holds 493 leaves in English, one string for each line on the leaf. An AI translated the machine's reading, so mistakes of both are in it, and nobody has checked it. `{…}` holds Khmer that could not be followed, as it stands on the leaf: about 6% of the text on a typical leaf, and up to a third on the hardest. 21 leaves are not translated because too little of them could be understood.
+[`site/text/en/`](../site/text/en) holds 493 first leaves in English, and every page with text of the books in its folders, one string for each line on the leaf. An AI translated the machine's reading, so mistakes of both are in it, and nobody has checked it. `{…}` holds Khmer that could not be followed, as it stands on the leaf: about 6% of the text on a typical leaf, and up to a third on the hardest. 21 leaves are not translated because too little of them could be understood.
 
 Browser translation is switched off on the site: it guesses word by word and invents sentences.
 
