@@ -1,3 +1,5 @@
+[![សាស្ត្រាស្លឹករឹត: palm leaves fanned out beside the title](docs/banner.jpg)](https://chheangg.github.io/khmer-leaves/)
+
 # Khmer leaves
 
 **សាស្ត្រាស្លឹករឹត.** A computer reader and a search page for Khmer palm-leaf manuscripts.
