@@ -13,6 +13,7 @@ from scipy import ndimage as nd
 READER = '2026-12-29'  # which reader wrote the text: corrections people make belong to one reading
 WIDE, SURE = 3000, .85
 CARE = 'ថ្នាំ|ថ្នាំ|តម្រា|តំរា|តម្រ|មន្ត|មន្ដ|យ័ន្ត|យ័ន្ដ|យន្ត|គាថា|ស្នេហ៍|អំពើ|ក្បួន'  # cures, spells and manuals of ritual or lucky days: a misread letter could mislead, so these stay out
+MISSED = {'1FEMC036897'}  # the reader did not see a whole line of these
 # shown first, with an English title (ours, unchecked)
 FIRST = {'1FEMC031159': 'The first awakening, a life of the Buddha', '1FEMC030209': 'Sutra on Nirvana', '1FEMC033688': 'Sutra on Blessings', '1FEMC034320': 'Lady Subhadra',
          '1FEMC031791': 'Monks’ rules: the time of probation', '1FEMC030525': 'Chbab Trineti, a code of conduct', '1FEMC034004': 'King Milinda', '1FEMC033371': 'The wedding blessing',
@@ -66,7 +67,10 @@ def corrected(row, fixes, no):
         if i >= len(line) or line[i]['t'] != was: print(f'{no}: line {j} letter {i} is not {was}, left alone'); continue
         if now: line[i].update(t=now, sure=1, **{'or': ''})
         else: gone.append((j, i))
-    for j, i, c in sorted([*((j, i, None) for j, i in gone), *new], key=lambda x: x[:2], reverse=True): row['lines'][j].insert(i, c) if c else row['lines'][j].pop(i)
+    for j, i in {x[:2] for x in new}:  # several skipped at one place share its width, in the order given
+        same = [x[2] for x in new if x[:2] == (j, i)]; x0, y0, x1, y1 = same[0]['box']; w = (x1 - x0) / len(same)
+        for n, c in enumerate(same): c['box'] = [round(x0 + n * w), y0, round(x0 + (n + 1) * w), y1]
+    for j, i, c in reversed(sorted([*new, *((j, i, None) for j, i in gone)], key=lambda x: x[:2])): row['lines'][j].insert(i, c) if c else row['lines'][j].pop(i)
     row['lines'] = [l for l in row['lines'] if l]  # a line with nothing left was never writing
     return row
 
@@ -104,7 +108,7 @@ if __name__ == '__main__':
     done.write_text(json.dumps(old)); out, inside, left = [], [], {}
     for no in [*(n for n in FIRST if n in rows), *sorted(n for n in rows if n not in FIRST)]:
         at = old[no]; km, la, is_open = record(meta, no); all_ = [c for l in rows[no]['lines'] for c in l]
-        why = ('cut failed' if 'error' in at else 'not open' if not is_open else 'no Khmer title' if not km else 'medicine or magic' if re.search(CARE, km) else None if no in FIRST else 'photo cuts the leaf' if at['touches'] else 'torn' if at['bite'] > .07 or at['end'] > .3
+        why = ('cut failed' if 'error' in at else 'not open' if not is_open else 'no Khmer title' if not km else 'a line not read' if no in MISSED else 'medicine or magic' if re.search(CARE, km) else None if no in FIRST else 'photo cuts the leaf' if at['touches'] else 'torn' if at['bite'] > .07 or at['end'] > .3
                else 'too little text' if len(rows[no]['lines']) < 3 or len(all_) < 90 else 'reader too unsure' if sum(c['sure'] for c in all_) / len(all_) < .8 else None)
         if why:
             left.setdefault(why, []).append(no)
