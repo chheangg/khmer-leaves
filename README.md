@@ -4,7 +4,7 @@ An open reader and search for Khmer palm-leaf manuscripts (សាស្ត្រ
 
 Thousands of these manuscripts are online as photos. You can search their titles, but not the words written on them. This project reads the handwriting, so that you can.
 
-**Status: work in progress.** The search page finds 591 manuscripts by title. The reader gets about 88 of 100 clusters right, and no manuscript has passed our bar yet, so no leaf text is published.
+**Status: work in progress.** The search page finds 591 manuscripts by title. The reader gets about 89 of 100 clusters right, and no manuscript has passed our bar yet, so no leaf text is published.
 
 ## Credits first
 
@@ -20,20 +20,23 @@ Khmer clusters wrong, on leaves the reader was not trained on. Lower is better.
 
 | | Clusters wrong |
 |---|---|
-| **Last exam: 179 leaves, photo only** | **11.8%** |
-| Only bundles it never saw in training | 12.7% |
+| **Exam: 87 leaves, photo only** | **10.7%** |
+| Only bundles it never saw in training | 10.7% |
+| The earlier reader on the same 87 leaves | 12.7% |
 
-On 49 short pieces we also tried other open Khmer OCR. None was made for palm leaves:
+The earlier reader's first exam gave 11.8%, on 179 leaves. About half of those are training leaves now, and the 87 left are harder, so 11.8% and 10.7% cannot be compared. 71% of the exam's clusters come from one bundle; if every bundle counts the same, the reader gets 10.0% wrong with the lines given.
 
-| This reader | Chakkhu | Tesseract Khmer | khmer-pali-ocr |
+On 49 short pieces we also tried our earlier reader next to other open Khmer OCR. None of the others was made for palm leaves:
+
+| Our earlier reader | Chakkhu | Tesseract Khmer | khmer-pali-ocr |
 |---|---|---|---|
 | **7.0%** | 55.6% | 91.7% | 95.5% |
 
-(Those pieces are easier for our reader than the exam. [Why](METHOD.md#results).)
+(Those pieces are easier than the exam. [Why](METHOD.md#results).)
 
 - A **cluster** is a letter with its feet and vowels, such as ស្លើ. If any part is wrong, it all counts as wrong.
 - Our bar for publishing a manuscript's text is **5%**. We are not there yet. Until a person has checked that, only its title can be searched.
-- Letters the reader is unsure of are marked. On the exam that was about one in six, and 40% of those were wrong. Of the letters it was sure of, 4.5% were wrong.
+- Letters the reader is unsure of are marked. On the exam that was about one in eight, and 44% of those were wrong. Of the letters it was sure of, 5.4% were wrong.
 
 The full method, the comparison with other OCR, and what did not work: **[METHOD.md](METHOD.md)**.
 

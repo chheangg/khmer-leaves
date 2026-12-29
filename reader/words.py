@@ -106,5 +106,7 @@ class Words:
         return out
 
 
-def open_words(path='models/words.pkl'):
+def open_words(reader=None, path='models/words.pkl'):
+    """a reader that carries its own lines gets its own word sense: the clusters are numbered by its list"""
+    if reader is not None and reader.text: return Words(reader.text, reader.vocab)
     z = pickle.load(open(path, 'rb')); return Words(z['lines'], z['vocab'])

@@ -1,5 +1,5 @@
 """python reader/final.py data/sleukrith_full eyes.pt reader.pt out.pkl part [0/1]   the last exam, on leaves kept away from everything until the reader was finished
-part: val (to try this script) or test. With 0/3, 1/3, 2/3 it does a third of the leaves. python reader/final.py score out*.pkl adds them up.
+part: val (to try this script), test, or kept (the test leaves that later readers did not train on). With 0/3, 1/3, 2/3 it does a third of the leaves. python reader/final.py score out*.pkl adds them up.
 Two marks: 'lines' = each hand-outlined line, cut out for the reader; 'whole leaf' = the photo alone, the reader finds the lines itself."""
 import glob, pickle, sys
 import numpy as np
@@ -45,9 +45,10 @@ elif __name__ == '__main__':
     from read import RULES
     from second import open_second
     from words import open_words
-    root, eyes, reader, out, which = sys.argv[1:6]; k, n = map(int, sys.argv[6].split('/')) if len(sys.argv) > 6 else (0, 1); both = open_both(eyes, reader); W = open_words(); S = open_second(); O = []
-    F = sorted(glob.glob(root + '/anno/*.xml')); coll = lambda f: '_'.join(manuscript(f).split('_')[:2 if manuscript(f).startswith('nl_') else 3]); train = {coll(f) for f in F if part(f) == 'train'}
-    for f in [f for f in F if part(f) == which][k::n]:
+    root, eyes, reader, out, which = sys.argv[1:6]; k, n = map(int, sys.argv[6].split('/')) if len(sys.argv) > 6 else (0, 1); both = open_both(eyes, reader); W = open_words(both[1]); S = open_second(); O = []
+    from more_scribes import bundle, split
+    F = sorted(glob.glob(root + '/anno/*.xml')); keep = split({bundle(f) for f in F if part(f) == 'test'}); coll = lambda f: '_'.join(manuscript(f).split('_')[:2 if manuscript(f).startswith('nl_') else 3]); train = {coll(f) for f in F if part(f) == 'train'}
+    for f in [f for f in F if (part(f) == which if which != 'kept' else part(f) == 'test' and keep[bundle(f)] == 'kept')][k::n]:
         p = page(f, root); p['big'] = resize(p['raw'], p['k'] * 2); L = list(page_lines(p, RULES, 2)); tr = [list(t) for _, t, _ in L]; e = [[c[0] for c in read_line(both[1], g)] for g, _, _ in L]; w = [read_line(both[1], g, W, S) for g, _, _ in L]; sure = []
         for t, q in zip(tr, w):
             c = [x[0] for x in q]; bad = np.ones(len(c), bool)

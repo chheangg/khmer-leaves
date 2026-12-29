@@ -47,7 +47,7 @@ def read_line(lines, s, words=None, second=None):
     if words and second:
         from second import choose, gather
         return choose(*gather(lines, words, second, s), second.weights)
-    y = lines(torch.from_numpy(fit(s))[None, None].to(lines.part.device))[0].float().cpu(); return words.read(y, lines.vocab) if words else best(y, lines.vocab)
+    y = lines(torch.from_numpy(fit(s, lines.turn))[None, None].to(lines.part.device))[0].float().cpu(); return words.read(y, lines.vocab) if words else best(y, lines.vocab)
 
 
 def read_leaf(both, g, words=None, second=None):
@@ -65,7 +65,7 @@ def read_leaf(both, g, words=None, second=None):
 
 
 if __name__ == '__main__':
-    both = open_both(*sys.argv[1:3]); words = open_words() if os.path.exists('models/words.pkl') else None
+    both = open_both(*sys.argv[1:3]); words = open_words(both[1]) if both[1].text or os.path.exists('models/words.pkl') else None
     from second import open_second
     second = open_second()
     for f in sys.argv[3:]: print(json.dumps(dict(photo=os.path.basename(f), lines=read_leaf(both, np.asarray(Image.open(f).convert('L')), words, second)), ensure_ascii=False))

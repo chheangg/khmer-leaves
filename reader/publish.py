@@ -12,7 +12,7 @@ from words import open_words
 ROOT = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..')
 
 if __name__ == '__main__':
-    both = open_both(*sys.argv[1:3]); words, second = open_words(), open_second(); f = sys.argv[3]; M = json.load(open(f))
+    both = open_both(*sys.argv[1:3]); words, second = open_words(both[1]), open_second(); f = sys.argv[3]; M = json.load(open(f))
     for l in M['leaves']:
         g = np.asarray(Image.open(os.path.join(ROOT, l['file'])).convert('L')); l['h'], l['w'] = g.shape
         old = [s for r in l.get('lines', []) for s in r if s.get('ok')]
