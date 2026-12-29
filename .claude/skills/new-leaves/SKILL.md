@@ -11,6 +11,7 @@ Run everything from the repo root. Scripts are in `.claude/skills/new-leaves/scr
 - **Only what BDRC marks `AccessOpen` and `StatusReleased`.** Not open, withdrawn or unclear: leave it out. `fetch.py` checks each record.
 - **Never publish** SleukRith photos, its typed text, or models trained on it: no licence.
 - **Leave out cures, spells, divination and ritual manuals** (`CARE` in `library/make_leaves.py`, `drop()` in `pick.py`): a misread letter could mislead someone.
+- A leaf that only the photo shows to be unfit (a rite, too faded, notes between the lines) goes in `OUT` in `library/make_leaves.py`, with the reason.
 - **Never ask the owner to label or correct leaves.**
 - Every machine reading, AI correction and AI translation is called that on the page. Nobody has checked them.
 - Fetch slowly (`fetch.py` waits between requests, and stops after three "busy" answers). Do not remove that.
@@ -58,5 +59,5 @@ Read `translating.md`. Translate **after** patching, from the rebuilt text in `s
 - Every `{…}` in the English must be on its leaf; as many English lines as Khmer lines.
 - Look at several new leaves in Khmer and English, 1300 and 390 px wide: no sideways scrolling, pointing at a line marks the right place on the photo.
 - Update the counts in `README.md` and `docs/`.
-- Merging to `main` publishes. Do that only when the owner has asked for it, then check the live site.
+- Merging to `main` publishes. The publish step sometimes fails at GitHub: check that the run passed, else `gh workflow run "Publish the site" --ref main`. Do that only when the owner has asked for it, then check the live site.
 - Tell the owner how many leaves were added, how many left out and why, and what is still unchecked.
