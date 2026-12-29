@@ -5,7 +5,7 @@ import glob, os, pickle, sys
 from collections import defaultdict
 from concurrent.futures import ProcessPoolExecutor
 import numpy as np
-from scipy.ndimage import gaussian_filter, grey_closing
+from scipy.ndimage import binary_dilation, gaussian_filter, grey_closing, label
 from khmer_score import cut
 from lines import MID, middle_line
 from order import is_base, syllable, write
@@ -65,15 +65,23 @@ class Glyphs:
             if any(o != n and .2 < v < .85 for o, v in enumerate(over)): continue  # the old one could not be wiped out cleanly
             K, P = self.odds[k]; new = K[min(len(K) - 1, int(np.searchsorted(P, rng.random())))]; q = [x[0] for x in G]; q[n] = new; t = syllable(q[0], q[1:])
             if new == l or t not in self.ok or cut(t) != [t]: continue
-            D = self.by[k][new]; m, d = D[rng.integers(len(D))]; H = self.L[m][0]; r = lambda v: [int(round(2 * z)) for z in (v[0] - 1, v[1] - 1, v[2] + 1, v[3] + 1)]; X, Y = r(d), r(b)
+            D = self.by[k][new]; w0, h0 = b[2] - b[0], b[3] - b[1]
+            for _ in range(12):  # a piece of about the same size, so that it fits the hand
+                m, d = D[rng.integers(len(D))]; w1, h1 = d[2] - d[0], d[3] - d[1]
+                if .75 < h1 / h0 < 1.33 and (k != 'letter' or .6 < w1 / w0 < 1.5): break
+            else: continue
+            H = self.L[m][0]; r = lambda v: [int(round(2 * z)) for z in (v[0] - 1, v[1] - 1, v[2] + 1, v[3] + 1)]; X, Y = r(d), r(b)
             l0, l1 = max(0, X[0] - 40), X[2] + 40; q = np.asarray(H[:, l0:l1], np.float32); q = np.clip(empty(q) - q, 0, None); q = q[max(0, X[1]):X[3], X[0] - l0 if X[0] > 40 else max(0, X[0]):][:, :X[2] - max(0, X[0])]
             if q.size == 0: continue
             top = np.percentile(q, 92) + 1
-            if top < 22 or (q > .4 * top).mean() > .45: continue  # too faint, or a stain
+            if top < 30 or not .08 < (q > .4 * top).mean() < .45: continue  # too faint, or a stain
+            size_ = np.sort(np.bincount(label(q > .3 * top, np.ones((3, 3)))[0].ravel())[1:])[::-1]
+            if size_[:2 if k == 'letter' else 3].sum() < .85 * size_.sum() or (k == 'letter' and size_[0] < .5 * size_.sum()): continue  # broken into crumbs
             q = np.clip(q / top - .15, 0, 1.3) * ink  # only the ink, as dark as on this line
             hide = np.zeros(g.shape, bool); hide[max(0, Y[1]):Y[3], max(0, Y[0]):Y[2]] = True
             for o, (_, z) in enumerate(G):  # the other parts of this cluster stay
                 if o != n and over[o] < .85: z = r(z); hide[max(0, z[1]):z[3], max(0, z[0]):z[2]] = False
+            hide &= binary_dilation(back - g > .22 * ink, iterations=4)  # only the ink goes, not the leaf around it
             a = slice(max(0, Y[0]), Y[2]); g[:, a] = np.where(hide[:, a], back[:, a] + rng.normal(0, 3, g[:, a].shape), g[:, a])
             cx = (Y[0] + Y[2]) // 2; foot = Y[3] if k == 'letter' else (Y[1] + Y[3] + q.shape[0]) // 2; y0 = max(0, foot - q.shape[0]); x0 = max(0, cx - q.shape[1] // 2); h = min(q.shape[0], g.shape[0] - y0); w = min(q.shape[1], g.shape[1] - x0)
             if h < 6 or w < 6: continue

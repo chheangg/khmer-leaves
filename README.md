@@ -20,11 +20,15 @@ Khmer clusters wrong, on leaves the reader was not trained on. Lower is better.
 
 | | Clusters wrong |
 |---|---|
-| **Exam: 87 leaves, photo only** | **10.7%** |
-| Only bundles it never saw in training | 10.7% |
+| **Exam: 87 leaves, photo only** | **10.5%** |
+| Only bundles it never saw in training | 10.5% |
 | The earlier reader on the same 87 leaves | 12.7% |
 
-The earlier reader's first exam gave 11.8%, on 179 leaves. About half of those are training leaves now, and the 87 left are harder, so 11.8% and 10.7% cannot be compared. 71% of the exam's clusters come from one bundle; if every bundle counts the same, the reader gets 10.0% wrong with the lines given.
+The earlier reader's first exam gave 11.8%, on 179 leaves. About half of those are training leaves now, and the 87 left are harder, so 11.8% and 10.5% cannot be compared. 71% of the exam's clusters come from one bundle; if every bundle counts the same, the reader gets 9.9% wrong with the lines given.
+
+**The score is strict.** One wrong vowel makes the whole cluster wrong. Counting only letters and feet, 5.2% of the exam is wrong (lines given; feet that are drawn the same, ្ត and ្ដ, count as one).
+
+**The typed text has mistakes too,** and they count against the reader. On the 56 leaves we check with, the reader differs from the typed text in 6.7% of clusters. With mistakes in the typing allowed for, we measure **4.2%** (likely 3.8 to 4.5%). AI judges decided who was right, not a scholar, and places where the reader and the typists make the same mistake are not counted ([how](METHOD.md#mistakes-in-the-typed-text)). Nobody has judged the exam leaves this way.
 
 On 49 short pieces we also tried our earlier reader next to other open Khmer OCR. None of the others was made for palm leaves:
 
@@ -36,7 +40,7 @@ On 49 short pieces we also tried our earlier reader next to other open Khmer OCR
 
 - A **cluster** is a letter with its feet and vowels, such as ស្លើ. If any part is wrong, it all counts as wrong.
 - Our bar for publishing a manuscript's text is **5%**. We are not there yet. Until a person has checked that, only its title can be searched.
-- Letters the reader is unsure of are marked. On the exam that was about one in eight, and 44% of those were wrong. Of the letters it was sure of, 5.4% were wrong.
+- Letters the reader is unsure of are marked. On the exam that was about one in eight, and 44% of those were wrong. Of the letters it was sure of, 5.3% were wrong.
 
 The full method, the comparison with other OCR, and what did not work: **[METHOD.md](METHOD.md)**.
 

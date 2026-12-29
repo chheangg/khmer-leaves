@@ -1,15 +1,16 @@
-"""python reader/train_cloud.py folder out.pt [steps=2500] [batch=16] [lr=1] [hide=0] [seed=3] [new=.33] [teach=0] [parts=0] [big=0] [d=0 layers=6] [mid=0] [turn=0] [soft=0] [own=0] [start=average] [workers=0]
+"""python reader/train_cloud.py folder out.pt [steps=2500] [batch=16] [lr=1] [hide=0] [seed=3] [new=.33] [teach=0] [parts=0] [big=0] [d=0 layers=6] [mid=0] [turn=0] [soft=0] [own=0] [start=average] [mix=0] [workers=0]
 The same training as reader/train_more.py, for a machine with a big GPU (reader/cloud.py). folder holds lines.cache, more.pkl, average.pt and stretches.pkl.
 hide: how often the reader's memory of a whole cluster is switched off, so that letter, foot and vowel must be enough.
 parts: how much the feet alone and the vowels alone count, beside the clusters. big: pictures twice as sharp (lines2.cache, teach2.pkl).
 d, layers: a new reader of that size, only its eyes taken from the old one. mid: how much a layer half way must already read right.
 turn: white writing on black is turned round first. soft: how often a practice line is left undamaged, so that tiny strokes survive.
-own: share of practice from BDRC lines nobody typed, where five readers agreed (bdrc2.pkl, reader/bdrc_labels.py). start: the reader to go on from."""
+own: share of practice from BDRC lines nobody typed, where five readers agreed (bdrc2.pkl, reader/bdrc_labels.py). start: the reader to go on from.
+mix: share of practice where parts of real clusters are swapped to make rare ones, also some the reader never saw (mix.pkl, reader/glyphs.py)."""
 import copy, multiprocessing as mp, os, pickle, sys, threading, time
 import numpy as np
 import torch
 from torch import nn
-D, out = sys.argv[1:3]; A = dict(steps=2500, batch=16, lr=1., hide=0., seed=3, new=.33, teach=0., parts=0., big=0, d=0, layers=6, mid=0., turn=0, soft=0., workers=0, own=0., start='average'); A.update({k: type(A[k])(v) for k, v in (a.split('=') for a in sys.argv[3:])}); sys.argv = ['', 'x', 'x', 'x', '1', '1', 'x', 'hands'] + ['big'] * A['big']
+D, out = sys.argv[1:3]; A = dict(steps=2500, batch=16, lr=1., hide=0., seed=3, new=.33, teach=0., parts=0., big=0, d=0, layers=6, mid=0., turn=0, soft=0., workers=0, own=0., start='average', mix=0.); A.update({k: type(A[k])(v) for k, v in (a.split('=') for a in sys.argv[3:])}); sys.argv = ['', 'x', 'x', 'x', '1', '1', 'x', 'hands'] + ['big'] * A['big']
 import train_lines as T
 from lines import LineReader, dark, open_lines, parts
 from train_more import grow
@@ -20,6 +21,7 @@ T.damage = lambda g, r: g + r.normal(0, r.uniform(0, 6), g.shape) if A['soft'] a
 def make(s):
     r = np.random.default_rng([A['seed'], s]); O = []
     for _ in range(A['batch']):
+        if r.random() < A['mix']: O.append(T.sample([X.mix(RL.pick(r, False)[0] if r.random() < .5 else int(r.integers(len(L))), r)[:3]], ids, r)); continue
         if r.random() < A['own']: O.append(T.sample(B, ids, r, RB if r.random() < .5 else None)); continue
         if r.random() < A['teach']: O.append(T.sample(C, ids, r, RC)); continue
         u = r.random(); O.append(T.sample(M, ids, r, RM) if u < A['new'] else T.sample(H, ids, r) if u < A['new'] + .1 else T.sample(L, ids, r, RL))
@@ -33,10 +35,15 @@ if __name__ == '__main__':
    
     C = pickle.load(open(D + f'/teach{two}.pkl', 'rb')) if A['teach'] else []  # a Khmer reader's corrections (reader/teach.py)
     B = pickle.load(open(D + '/bdrc2.pkl', 'rb')) if A['own'] else []
-    net = grow(open_lines(D + f"/{A['start']}.pt")[0], {c for l in M + C for c in l[1]}, bool(two)).train()
+    Y = pickle.load(open(D + '/mix.pkl', 'rb')) if A['mix'] else dict(places=[], new=[])
+    net = grow(open_lines(D + f"/{A['start']}.pt")[0], {c for l in M + C for c in l[1]} | set(Y['new']), bool(two)).train()
     if A['d']: old = net; net = LineReader(old.vocab, d=A['d'], layers=A['layers'], fine=bool(two)).train(); net.eyes.load_state_dict(old.eyes.state_dict())
     half = []; net.see[len(net.see) // 2 - 1].register_forward_hook(lambda m, i, o: half.append(o)); V = net.vocab
     if A['turn']: L, M, H, C, val = ([(dark(l[0]), *l[1:]) for l in X] for X in (L, M, H, C, val)); B = [(dark(l[0]), *l[1:]) for l in B]
+    if A['mix']:
+        from collections import Counter
+        from glyphs import Glyphs
+        assert len(Y['places']) == len(L) and all([c for c, _ in w] == list(l[1]) for w, l in zip(Y['places'], L)); n = Counter(c for l in L + M for c in l[1]); X = Glyphs(L, Y['places'], {c for c, k in n.items() if k <= 10} | set(Y['new']))
     ids = {c: i + 1 for i, c in enumerate(V)}; RL, RM, RC, RB = T.Rare(L), T.Rare(M), T.Rare(C) if C else None, T.Rare(B) if B else None; steps = A['steps']
     P = mp.get_context('fork').Pool(A['workers'] or os.cpu_count()); room = threading.Semaphore(200); work = P.imap(make, (s for s in range(1, steps + 1) if room.acquire()))  # started before the GPU is touched; at most 200 batches ahead
     dev = T.dev = 'cuda'; torch.set_float32_matmul_precision('high'); net.to(dev); bases = sorted({c[0] for c in V}); base = torch.tensor([0] + [bases.index(c[0]) + 1 for c in V], device=dev)

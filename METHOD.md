@@ -29,33 +29,35 @@ Every cluster comes with how sure the reader is. Below 0.85, or changed by a lat
 
 The earlier reader was trained on one laptop (MacBook Air M2), the present one on rented graphics cards (Modal). Lines are bent, faded and blurred while it practises. Rare clusters are practised more, partly by pasting them into other lines, an idea from Valy, Verleysen and Chhun (2020). The reader is also marked on feet and vowels alone, beside the whole cluster.
 
-The last round also practised on 2,106 pieces (15,691 clusters) of Heritage Project leaves that nobody has typed. A piece was used only where five of our readers agreed on at least five clusters in a row and each was at least 90% sure. On pictures a Khmer reader had corrected, three readers that had not learned from them were right in 115 of 116 such clusters. The reader used here is the average of two such rounds, with 12% and 30% of the practice from those pieces.
+The last rounds also practised on 2,106 pieces (15,691 clusters) of Heritage Project leaves that nobody has typed. A piece was used only where five of our readers agreed on at least five clusters in a row and each was at least 90% sure. On pictures a Khmer reader had corrected, three readers that had not learned from them were right in 115 of 116 such clusters. Two such rounds, with 12% and 30% of the practice from those pieces, were averaged.
+
+In one more round, a quarter of the practice was real lines in which a letter, foot or sign had been swapped for another real one, so that rare clusters came up more often (`reader/glyphs.py`, `reader/rare.py`). 376 clusters from the typed Tipiṭaka were added to what the reader can write. The reader used here is the average of that round and the one before.
 
 ## Results
 
 ### The present reader
 
-The reader was chosen on the checking lines and frozen. Then it read the 87 exam leaves (23,977 clusters), which it had not trained on. The earlier reader read the same leaves.
+The reader was chosen on the checking lines. Then it read the 87 exam leaves (23,977 clusters), which it had not trained on. The earlier reader read the same leaves.
 
 | Clusters wrong | Earlier reader | **Present reader** |
 |---|---|---|
-| **Photo only** | 12.7% | **10.7%** (likely 9.6 to 12.0%) |
-| Photo only, bundles never seen in training | 13.0% | 10.7% |
-| Lines given | 12.6% | 10.6% |
-| Lines given, without word sense | 13.8% | 11.1% |
-| Main consonants, photo only | 5.4% | 3.8% |
-| Letters, photo only | 8.1% | 6.7% |
-| Checking lines (277) | 7.6% | 6.8% |
+| **Photo only** | 12.7% | **10.5%** (likely 9.4 to 12.0%) |
+| Photo only, bundles never seen in training | 13.0% | 10.5% |
+| Lines given | 12.6% | 10.3% |
+| Lines given, without word sense | 13.8% | 10.7% |
+| Main consonants, photo only | 5.4% | 3.7% |
+| Letters, photo only | 8.1% | 6.6% |
+| Checking lines (277) | 7.6% | 6.7% |
 
 - **The exam is the number to quote.** The checking lines were used to choose the reader, and most come from bundles it also trained on.
-- 71% of the exam's clusters come from one bundle, `kandal_tekvil_01`. If each of the 13 bundles counts the same, the present reader gets 10.0% wrong with the lines given, the earlier one 11.4%.
+- 71% of the exam's clusters come from one bundle, `kandal_tekvil_01`. If each of the 13 bundles counts the same, the present reader gets 9.9% wrong with the lines given, the earlier one 11.4%.
 - 3% of the exam leaves are under our 5% bar.
-- Unsure clusters are 12.1% of the exam, and 44.3% of them are wrong. Of the sure ones, 5.4% are wrong; for the earlier reader that was 4.8%. So it marks fewer letters, and misses slightly more.
-- These leaves were also part of the earlier reader's exam. They should not be used to choose between readers from now on: the next exam needs new leaves.
+- Unsure clusters are 11.8% of the exam, and 43.9% of them are wrong. Of the sure ones, 5.3% are wrong; for the earlier reader that was 4.8%. So it marks fewer letters, and misses slightly more.
+- These leaves were also part of the earlier reader's exam, and the version before the rare-cluster round read them too: 10.7%, photo only. Each reader was chosen before it saw them. They should not be used to choose between readers from now on: the next exam needs new leaves.
 
-**Heritage Project leaves.** On 196 clusters that a Khmer reader corrected, the present reader gets 20 wrong with word sense; before the last round it was 22, and from the picture alone 21 instead of 27. That is too few to call it a gain.
+**Heritage Project leaves.** On 196 clusters that a Khmer reader corrected, the present reader gets 18 wrong with word sense. Before it had practised on such leaves it was 22. That is too few to call it a gain.
 
-**Single words.** The ICFHR 2018 contest used words cut out of SleukRith leaves. We marked 481 of its test words, all from checking leaves, with the reader from just before the last round:
+**Single words.** The ICFHR 2018 contest used words cut out of SleukRith leaves. We marked 481 of its test words, all from checking leaves, with the reader from two rounds before:
 
 | | Letters wrong | Words wrong |
 |---|---|---|
@@ -64,6 +66,28 @@ The reader was chosen on the checking lines and frozen. Then it read the 87 exam
 | KH-SADA (Thuon, Du, Zhang, 2022), as published | 2.45% | 11.07% |
 
 This is not an exact comparison: theirs is on the whole test set of about 7,800 words, letters may not be counted the same way, and our reader was chosen on these checking leaves. Their published weights lack the part that writes the text, so we could not run their reader.
+
+### Mistakes in the typed text
+
+Everything above counts the typed text as right. It is not always. A Khmer reader looked at 67 suspicious places without knowing which answer was whose, and chose our reader 52 times and the typed text 11 times. Those places were picked because they looked wrong, so they do not give a rate.
+
+For a rate, AI judges (Claude) looked at a random 320 of the present reader's 883 differences on the checking lines. Each case was seen by two judges, who saw the ink and other letters from the same manuscript, but not whose answer was whose. 160 hidden cases with a known answer were mixed in, made from the same mix-ups and about as doubtful to the reader. The scoring was written before the answers came in.
+
+| Checking lines, clusters wrong | |
+|---|---|
+| Strict | 6.7% |
+| **With mistakes in the typed text allowed for** | **4.2%** (likely 3.8 to 4.5%) |
+
+- Single verdicts were right on 89% of the hidden cases. Corrected for that, our reader was right in 43% (37 to 50%) of the differences that could be judged: 59% where it was at least 85% sure, 21% where it was not.
+- 113 differences were not judged and all count as the reader's mistakes: 74 clusters left out or added, and 39 with feet that are drawn the same (្ត and ្ដ).
+- The two judges agreed on 83% of the real cases and 91% of the hidden ones, so the real ones were harder. If single verdicts were right only 75% of the time, the result would be 4.4%.
+- The judges are the same AI, so they can share a mistake. No manuscript scholar has checked them.
+- Only places where our reader differs were judged. Mistakes that the reader and the typists share stay hidden, so the true number is somewhat higher.
+- The checking lines were used to choose the reader. The exam leaves have not been judged, and their strict 10.5% stands.
+- An earlier round, on the version before the rare-cluster round, gave 5.2%. It judged only the differences where the reader was sure and counted all the others against it.
+- No score in the tables above uses these corrections.
+
+**Where the mistakes are.** Clusters typed 10 times or fewer in training are 5% of the checking lines and about a third of the mistakes; those never typed there are always wrong. 42% of the mistakes are only a vowel or sign. A space beside a cluster does no harm, but the last cluster of a line is wrong twice as often, partly because ៈ and ះ drawn far from their letter are left out.
 
 ### The earlier reader
 
@@ -118,10 +142,12 @@ Closest earlier work: Valy, Verleysen and Chhun ([2019](https://www.scitepress.o
 
 ## What did not help
 
-- **More training rounds on the reader's own readings.** 8.8%, 9.2% and 9.3% in turn. Their average, 8.7%, is what we use.
+- **More training rounds on the reader's own readings.** 8.8%, 9.2% and 9.3% in turn. Their average, 8.7%, became the earlier reader.
 - **Restarting at full learning speed.** Errors rose before they fell. A tenth of the speed kept the reader steady but taught it nothing new.
 - **Averaging what several readers see.** They put the same letter at slightly different places, so the average smears. With the letters lined up first it does help the picture alone (7.4% to 6.9%), but almost nothing is left after word sense (6.86% to 6.78%), for three times the work.
 - **A bigger reader.** Six layers and half as wide again: 7.4% with word sense, against 6.9% for the sharper one.
+- **Letting the reader write any cluster it has the parts for.** 20,128 more clusters became possible. Used carefully, 6.85% became 6.80%; used freely, 7.27%.
+- **Practice for clusters never seen.** The rare-cluster round helped a little with rare ones (212 missed became 207, of 520), but all 112 never-seen ones are still wrong.
 - **Adding the typed Tipiṭaka to the word sense.** 8.16% against 8.07% with the leaves alone: scribes do not spell like the printed books.
 - **A close-up second look.** A small network looks again at each doubtful letter, its signs, feet and vowels. 7.89% became 7.73% on lines not used to set it, with 41 lines better and 36 worse. Too small to trust, so it is off. The code is in `reader/closeup.py` and `reader/second.py`.
 - **Corrections by an AI.** Claude corrected 25 pieces without seeing the typed text. Three changes helped, five did harm, so none of its corrections are used.
@@ -142,6 +168,7 @@ python reader/train.py data/sleukrith_full models/eyes.pt                       
 python reader/train_lines.py data/sleukrith_full models/eyes.pt models/lines.pt   # reads lines
 modal run reader/cloud.py::main --runs "name:big=1,turn=1,..."                    # the sharp reader, on Modal; every setting is in reader/train_cloud.py
 python reader/bdrc_labels.py make models/bdrc2.pkl                                # practice from leaves nobody typed, after reader/bdrc_read.py and reader/edges.py
+python reader/rare.py models/big reader.pt data/tipitaka_km models/mix.pkl         # rare clusters, after reader/glyphs.py
 python reader/adopt.py models/cloud/a_x_b.pt models/best.pt                       # makes a trained sharp reader ready for use
 python reader/leaf.py models/eyes.pt models/best.pt photo.jpg                     # reads a photo, prints JSON
 python reader/final.py data/sleukrith_full models/eyes.pt models/best.pt out.pkl val   # checking leaves; 'kept' is the exam
