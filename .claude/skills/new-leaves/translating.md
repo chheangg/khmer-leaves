@@ -14,3 +14,5 @@ Source: `site/text/<no>.json` (after corrections). Output: `site/text/en/<no>.js
 Check with a script: same number of lines as the Khmer, and every `{…}` found on that leaf.
 
 **Never soften, improve or leave out in silence.** The English says what the leaf says, also when it is violent, sexual, cruel or insulting: one plain, factual sentence, no more vivid than the Khmer and no milder. If a passage is not translated in full, say so in that line in square brackets, such as [two phrases here are not translated], and name the page in your report.
+
+**The one exception.** A sexual passage about someone the leaf gives as under 18 is not put into English. Write in its place, in square brackets, that it is not translated and why (the age), without describing it. Never leave it out in silence.
