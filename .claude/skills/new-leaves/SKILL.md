@@ -35,7 +35,7 @@ Needs about 0.7 MB per photo and stops when the disk is under 2.8 GB free. Look 
 ```
 PY library/make_leaves.py data/femc_photos/site_read.jsonl data/bdmeta site data/femc_photos/new data/femc_photos/many data/femc_photos/more
 ```
-It cuts the leaf from its black background, drops torn leaves and those with too little text, applies `library/corrections.json`, and writes `site/leaves.js` and `site/text/`. (`data/bdmeta` holds BDRC's records, `W….ttl` and `MW….ttl`.)
+It cuts the leaf from its black background, marks torn, blank and poorly read leaves with a warning (they are shown, never dropped in silence), applies `library/corrections.json`, and writes `site/leaves.js` and `site/text/`. (`data/bdmeta` holds BDRC's records, `W….ttl` and `MW….ttl`.)
 
 **Cutting correctly.** Look at each new leaf on the page, wide and at phone size:
 - The whole outline is there, no black corners, no second leaf, no letters lost at the edge.
