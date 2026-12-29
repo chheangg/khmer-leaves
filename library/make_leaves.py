@@ -17,8 +17,9 @@ OUT = {'1FEMC039072': 'too faded', '1FEMC035738': 'smudged, notes between the li
 MISSED = {'1FEMC036897'}  # the reader did not see a whole line of these
 # shown first, with an English title (ours, unchecked)
 FIRST = {'1FEMC031159': 'The first awakening, a life of the Buddha', '1FEMC030209': 'Sutra on Nirvana', '1FEMC033688': 'Sutra on Blessings', '1FEMC034320': 'Lady Subhadra',
-         '1FEMC031791': 'Monks’ rules: the time of probation', '1FEMC030525': 'Chbab Trineti, a code of conduct', '1FEMC034004': 'King Milinda', '1FEMC033371': 'The wedding blessing',
-         '1FEMC030841': 'Phuong Malai', '1FEMC032739': 'Timer (a name)', '1FEMC032107': 'Kassapa, Moggallana and Cunda'}
+         '1FEMC031791': 'Monks’ rules: the time of probation', '1FEMC030525': 'Chbab Trineti, a code of conduct', '1FEMC034004': 'King Milinda', '1FEMC033371': 'Mongkol Vivat, on the Buddhas still to come',
+         '1FEMC030841': 'Phuong Malai', '1FEMC032739': 'Prince Temiya', '1FEMC032107': 'Kassapa, Moggallana and Cunda'}
+NAMED = {'1FEMC033202': 'Care for a dying person'}  # an English title for others, given after reading the whole book
 
 
 def cut_out(photo, site, no):
@@ -82,12 +83,14 @@ def pages(folder, no, photo):
     return {'p': int(p[1]), 'of': n[0]} if n and p and int(p[1]) <= n[0] else {}
 
 
-def others(site, no):
-    """r: the other pages that have text, from make_pages.py, as [first, last, first, last, ...]. t: those with English, the same way"""
-    out = {}
-    for key, at in (('r', no), ('t', 'en/' + no)):
+def others(site, no, main):
+    """r: the other pages that have text, from make_pages.py, as [first, last, first, last, ...]. t: those with English, the same way,
+    once every page with text has it: a half-translated book is not shown in English"""
+    out = {}; have = lambda at: {int(f.stem) for f in (site / 'text' / at).glob('*.json')}; khmer, english = have(no), have('en/' + no)
+    if (site / 'text/en' / f'{no}.json').exists(): english |= khmer & {main}  # the main page has its English in its own file
+    for key, pages in (('r', khmer), ('t', english if khmer <= english else set())):
         r = []
-        for p in sorted(int(f.stem) for f in (site / 'text' / at).glob('*.json')): r[-1:] = [p] if r and r[-1] == p - 1 else [*r[-1:], p, p]
+        for p in sorted(pages): r[-1:] = [p] if r and r[-1] == p - 1 else [*r[-1:], p, p]
         if r: out[key] = r
     return out
 
@@ -126,7 +129,7 @@ if __name__ == '__main__':
             for f in (site / 'leaves' / f'{no}.webp', site / 'leaves' / f'{no}-s.webp', site / 'text' / f'{no}.json'): f.unlink(missing_ok=True)
             old.pop(no); continue
         t = lay_out(rows[no], at); (site / 'text' / f'{no}.json').write_text(json.dumps(t, ensure_ascii=False, separators=(',', ':')))
-        out.append({'no': no, 'title': km, 'la': la, 'en': FIRST.get(no, ''), 'w': at['w'], 'h': at['h'], 'n': sum(map(len, t['lines'])), 'u': sum(g[0] < SURE * 100 for l in t['guess'] for g in l), **pages(meta, no, rows[no]['photo']), **({'c': len(fixes[no])} if no in fixes else {}), **({'e': 1} if Path(site, 'text/en', no + '.json').exists() else {}), **others(site, no)})  # c: letters changed when it was compared with the photo. e: there is an English translation, site/text/en/<no>.json
+        out.append({'no': no, 'title': km, 'la': la, 'en': FIRST.get(no) or NAMED.get(no, ''), 'w': at['w'], 'h': at['h'], 'n': sum(map(len, t['lines'])), 'u': sum(g[0] < SURE * 100 for l in t['guess'] for g in l), **pages(meta, no, rows[no]['photo']), **({'c': len(fixes[no])} if no in fixes else {}), **({'e': 1} if Path(site, 'text/en', no + '.json').exists() else {}), **others(site, no, pages(meta, no, rows[no]['photo']).get('p'))})  # c: letters changed when it was compared with the photo. e: there is an English translation, site/text/en/<no>.json
         inside.append(['|'.join(c['t'] for c in l) for l in t['lines']])
     done.write_text(json.dumps(old))
     (site / 'leaves.js').write_text('// Whole leaves with their photo. Text read by machine, not checked by a person. Photos and titles: BDRC, public domain and CC0. Made by library/make_leaves.py\n'
