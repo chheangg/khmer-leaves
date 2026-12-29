@@ -41,7 +41,7 @@ It cuts the leaf from its black background, marks torn, blank and poorly read le
 - The whole outline is there, no black corners, no second leaf, no letters lost at the edge.
 - A strip in the text list must not slice a letter. `near()` in `site/read.js` widens a strip over the gap beside it. If a letter is still cut in half, **the reader has probably skipped it**: the text is missing it too. Fix the text (step 4), not only the picture.
 
-Then `python3 library/make_kinds.py`, always last: it puts every leaf on its shelf. New titles need a subject in `library/kinds.json`; without one they stand under "Not sorted yet".
+Then `python3 library/make_kinds.py` and then `library/make_works.py`, always last: it puts every leaf on its shelf. New titles need a subject in `library/kinds.json`; without one they stand under "Not sorted yet".
 
 ## 4. Patch the reading
 ```
