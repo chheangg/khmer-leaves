@@ -13,6 +13,8 @@ from scipy import ndimage as nd
 READER = '2026-12-29'  # which reader wrote the text: corrections people make belong to one reading
 WIDE, SURE = 3000, .85
 OUT = {'1FEMC039072': 'too faded', '1FEMC035738': 'smudged, notes between the lines'}  # left out after looking at the photo
+# why a leaf is shown with a warning, and the word for it in site/words.js
+WEAK = {'torn': 'torn', 'photo cuts the leaf': 'cut', 'too little text': 'little', 'reader too unsure': 'unsure', 'a line not read': 'line', 'too faded': 'faded', 'smudged, notes between the lines': 'smudged'}
 MISSED = {'1FEMC036897'}  # the reader did not see a whole line of these
 # shown first, with an English title (ours, unchecked)
 FIRST = {'1FEMC031159': 'The first awakening, a life of the Buddha', '1FEMC030209': 'Sutra on Nirvana', '1FEMC033688': 'Sutra on Blessings', '1FEMC034320': 'Lady Subhadra',
@@ -118,18 +120,22 @@ if __name__ == '__main__':
     for d in ('leaves', 'text'): (site / d).mkdir(exist_ok=True)
     with ProcessPoolExecutor(2) as pool:
         for no, at in pool.map(one, [(no, where[no], site, old.get(no)) for no in rows]): old[no] = at
-    done.write_text(json.dumps(old)); out, inside, left = [], [], {}
+    done.write_text(json.dumps(old)); shelf, left = ([], [], []), {}
     for no in [*(n for n in FIRST if n in rows), *sorted(n for n in rows if n not in FIRST)]:
         at = old[no]; km, la, is_open = record(meta, no); all_ = [c for l in rows[no]['lines'] for c in l]
         why = ('cut failed' if 'error' in at else 'not open' if not is_open else 'no Khmer title' if not km else 'a line not read' if no in MISSED else OUT[no] if no in OUT else None if no in FIRST else 'photo cuts the leaf' if at['touches'] else 'torn' if at['bite'] > .07 or at['end'] > .3
                else 'too little text' if len(rows[no]['lines']) < 3 or len(all_) < 90 else 'reader too unsure' if sum(c['sure'] for c in all_) / len(all_) < .8 else None)
-        if why:
-            left.setdefault(why, []).append(no)
+        sure = sum(c['sure'] for c in all_) / max(1, len(all_)); bad = WEAK.get(why); bad = bad and ('blank' if not all_ else 'paper' if at['h'] > at['w'] * .3 else bad); poor = bool(bad) and (bad not in ('torn', 'cut', 'paper') or sure < .8 or len(all_) < 90)
+        if why: left.setdefault(why, []).append(no)
+        if why and not bad:  # nothing to show, or not ours to show
             for f in (site / 'leaves' / f'{no}.webp', site / 'leaves' / f'{no}-s.webp', site / 'text' / f'{no}.json'): f.unlink(missing_ok=True)
             old.pop(no); continue
+        rows[no]['lines'] = [l for l in rows[no]['lines'] if l]
         t = lay_out(rows[no], at); (site / 'text' / f'{no}.json').write_text(json.dumps(t, ensure_ascii=False, separators=(',', ':')))
-        out.append({'no': no, 'title': km, 'la': la, 'en': FIRST.get(no) or NAMED.get(no, ''), 'w': at['w'], 'h': at['h'], 'n': sum(map(len, t['lines'])), 'u': sum(g[0] < SURE * 100 for l in t['guess'] for g in l), **pages(meta, no, rows[no]['photo']), **({'c': len(fixes[no])} if no in fixes else {}), **({'e': 1} if Path(site, 'text/en', no + '.json').exists() else {}), **others(site, no, pages(meta, no, rows[no]['photo']).get('p'))})  # c: letters changed when it was compared with the photo. e: there is an English translation, site/text/en/<no>.json
-        inside.append(['|'.join(c['t'] for c in l) for l in t['lines']])
+        # c: letters changed when it was compared with the photo. e: there is an English translation, site/text/en/<no>.json. x: what is wrong with this leaf. z: the reading is poor, so the page shows it only when asked
+        o = {'no': no, 'title': km, 'la': la, 'en': FIRST.get(no) or NAMED.get(no, ''), 'w': at['w'], 'h': at['h'], 'n': sum(map(len, t['lines'])), 'u': sum(g[0] < SURE * 100 for l in t['guess'] for g in l), **pages(meta, no, rows[no]['photo']), **({'c': len(fixes[no])} if no in fixes else {}), **({'e': 1} if Path(site, 'text/en', no + '.json').exists() else {}), **others(site, no, pages(meta, no, rows[no]['photo']).get('p')), **({'x': bad} if bad else {}), **({'z': 1} if poor else {})}
+        shelf[2 if poor else 1 if bad else 0].append((o, ['|'.join(c['t'] for c in l) for l in t['lines']]))
+    out, inside = [o for s in shelf for o, _ in s], [t for s in shelf[:2] for _, t in s]  # good leaves, then torn ones, then the poorly read, which the search inside leaves does not use
     done.write_text(json.dumps(old))
     (site / 'leaves.js').write_text('// Whole leaves with their photo. Text read by machine, not checked by a person. Photos and titles: BDRC, public domain and CC0. Made by library/make_leaves.py\n'
                                     f"globalThis.READER='{READER}';globalThis.LEAVES=[\n" + ',\n'.join(json.dumps(o, ensure_ascii=False, separators=(',', ':')) for o in out) + '];\n')
