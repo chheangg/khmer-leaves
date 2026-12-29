@@ -12,7 +12,7 @@ Thousands of these manuscripts are online as photos. You can search their titles
 
 - **Title search works**, over 591 records from the École française d'Extrême-Orient and 5,403 manuscripts at the Buddhist Digital Resource Center whose records we checked to be open and scanned.
 - **The reader gets about 9 in 10 clusters right** on leaves it never trained on. A cluster is a letter with its feet and vowels, such as ស្លើ.
-- **513 whole leaves can be read and searched on the site**, next to their photos. A machine read them and nobody has checked the text yet; the site says so on every one. An AI compared the text with the photo and changed [about 6,500 letters](library/corrections.json). An AI translated 492 of them into English.
+- **514 whole leaves can be read and searched on the site**, next to their photos. A machine read them and nobody has checked the text yet; the site says so on every one. An AI compared the text with the photo and changed [about 6,500 letters](library/corrections.json). An AI translated 493 of them into English. Books are now also being read from cover to cover, starting with those on the front page; those pages have only the machine’s reading, with no AI check and no English.
 - **Anyone can correct the text** on the [annotate page](https://chheangg.github.io/khmer-leaves/annotate.html), where the reader has already filled everything in. [About the reader](https://chheangg.github.io/khmer-leaves/model.html), and a [short paper](https://chheangg.github.io/khmer-leaves/paper.html) on all of it.
 
 | Clusters wrong | |

@@ -54,6 +54,15 @@ Corrections improve the text on the site. Teaching only the word sense with them
 ## 5. Translate
 Read `translating.md`. Translate **after** patching, from the rebuilt text in `site/text/<no>.json`, into `site/text/en/<no>.json`, then build again so the leaf is marked as translated.
 
+## Whole books
+A leaf on the site is one page of a book. To give the other pages text too:
+```
+PY $K/book.py 1FEMC034320      # every photo of that book, slowly, one book at a time
+zsh $K/read_books.sh           # our reader; can run while book.py fetches
+PY library/make_pages.py data/femc_photos/books/read.jsonl data/femc_photos/books site
+```
+then build again (step 3) so `leaves.js` knows which pages have text. Only books read to the end are used. Photos are not copied: the page shows them from BDRC. These pages have the machine's reading alone, and the page says so.
+
 ## 6. Check and publish
 - `for t in titles rule old_spelling closest; do node test/$t.mjs & done; wait`
 - Every `{…}` in the English must be on its leaf; as many English lines as Khmer lines.
