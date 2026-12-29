@@ -8,9 +8,10 @@ Thousands of these manuscripts are online as photos. You can search their titles
 
 ## Where it stands
 
-- **Title search works**, over 591 records from the École française d'Extrême-Orient.
+- **Title search works**, over 591 records from the École française d'Extrême-Orient and 5,403 manuscripts at the Buddhist Digital Resource Center.
 - **The reader gets about 9 in 10 clusters right** on leaves it never trained on. A cluster is a letter with its feet and vowels, such as ស្លើ.
-- **Eleven whole leaves can be read on the site**, next to their photos. A machine read them and nobody has checked the text yet; the site says so on every one.
+- **Over 80 whole leaves can be read and searched on the site**, next to their photos. A machine read them and nobody has checked the text yet; the site says so on every one. An AI translated the first eleven into English.
+- **Anyone can correct the text** on the [annotate page](https://chheangg.github.io/khmer-leaves/annotate.html), where the reader has already filled everything in. [About the reader](https://chheangg.github.io/khmer-leaves/model.html).
 
 | Clusters wrong | |
 |---|---|
@@ -26,7 +27,7 @@ The exam is the number to quote. The 4.2% was judged by AI, not by a scholar, an
 | | |
 |---|---|
 | [`docs/`](docs/README.md) | what we found, page by page |
-| `site/` | the search page. Open `site/index.html`; it needs no server |
+| `site/` | the search page. Run `python3 -m http.server -d site` and open http://localhost:8000 |
 | `reader/` | the handwriting reader |
 | `library/` | makes the list of titles |
 | `test/` | `node test/titles.mjs`, `rule.mjs`, `old_spelling.mjs` |

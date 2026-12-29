@@ -1,0 +1,7 @@
+// node test/benchmark.mjs <abugida-search-benchmark>   real Khmer misspellings from that project: is the right title found?
+import fs from 'fs'; import vm from 'vm'; import path from 'path';
+for (const f of ['engine', 'search']) vm.runInThisContext(fs.readFileSync(new URL(`../site/${f}.js`, import.meta.url), 'utf8'));
+const rows = f => fs.readFileSync(path.join(process.argv[2], 'data/km', f), 'utf8').trimEnd().split('\n').map(x => x.split('\t')), docs = rows('docs.tsv'), right = new Map(); rows('qrels.tsv').forEach(([q, d]) => right.set(q, [...(right.get(q) || []), ...d.split(/[ ,]+/)]));
+const sets = new Map(); rows('queries.tsv').forEach(([id, q]) => { if (!right.has(id)) return; const k = id.replace(/-?\d+$/, ''); sets.set(k, [...(sets.get(k) || []), [id, q]]) });
+const T = new Titles(docs.map(d => ({km: [d[1]], la: []}))), E = new Abugida.Index(docs.map(d => d[1]), 'km', 'ours'), end = Date.now() + 50000;
+for (const [k, all] of sets) { const Q = all.filter((_, i) => i % Math.ceil(all.length / 150) === 0); for (const [name, run] of [['site titles', q => T.search(q).slice(0, 10).map(h => h.at)], ["engine", q => E.search(q)]]) { let n = 0, ten = 0, one = 0; for (const [id, q] of Q) { if (Date.now() > end) break; const r = run(q).map(i => docs[i][0]), g = right.get(id) || []; n++; ten += r.some(x => g.includes(x)); one += g.includes(r[0]) } console.log(`${k} | ${name} | ${n} searches | in the first ten ${(100 * ten / n).toFixed(0)}% | first ${(100 * one / n).toFixed(0)}%`) } }

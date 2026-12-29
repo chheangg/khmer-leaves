@@ -9,6 +9,8 @@ The site is a small museum: a dark room, real leaves, short labels.
 | **The shelf** | Four stacks, each as thick as the number of manuscripts in it |
 | **Results** | A plain list, like a search engine. Copies of one title stand together. A word found inside a leaf shows the piece of the photo it is on |
 | **One leaf** | The photo and the same leaf in clear letters stay on screen together. In the text below, each piece turns over to show its own photo |
+| **Annotate** | Every letter stands under its own place on the photo, with the unsure ones in red and the reader's second guess one press away. Corrections stay in the visitor's browser until they send them as a public GitHub issue |
+| **The reader** | What the model saw and wrote, how good it is, and where it fails. Its numbers come from [results.md](results.md) |
 | **Khmer first** | One button changes the language |
 
 People who ask their device for less motion get none.
@@ -53,6 +55,12 @@ The sentence under the title is word for word from that article. Many buttons ar
 ## English names
 
 The names in [`library/english.txt`](../library/english.txt) are our own translation, made by an AI and not checked by a scholar. Heroes keep their names. Where the meaning was not clear, there is no English name. 508 of the 591 records have one.
+
+## English text of the leaves
+
+[`site/english.js`](../site/english.js) holds the eleven leaves in English, one line for each line on the leaf. An AI translated the machine's reading, so mistakes of both are in it, and nobody has checked it. `[…]` marks what could not be followed. The chant on leaf 1FEMC032107 and the closing verse on 1FEMC034004 are known Pali texts, which made them easier to follow; the code of conduct (1FEMC030525) and 1FEMC033688 are the least certain.
+
+Browser translation is switched off on the site: it guesses word by word and invents sentences.
 
 ## Where the ideas came from
 
