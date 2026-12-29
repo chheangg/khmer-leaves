@@ -12,7 +12,7 @@ from scipy import ndimage as nd
 
 READER = '2026-12-29'  # which reader wrote the text: corrections people make belong to one reading
 WIDE, SURE = 3000, .85
-CARE = 'ថ្នាំ|ថ្នាំ|តម្រា|តំរា|តម្រ|មន្ត|មន្ដ|យ័ន្ត|យ័ន្ដ|យន្ត|គាថា|ស្នេហ៍|អំពើ|ក្បួន'  # cures, spells and manuals of ritual or lucky days: a misread letter could mislead, so these stay out
+CARE = 'ថ្នាំ|ថ្នាំ|តម្រា|តំរា|តម្រ|មន្ត|មន្ដ|យ័ន្ត|យ័ន្ដ|យន្ត|គាថា|ស្នេហ៍|អំពើ|ក្បួន|រម្ងាប់|រំងាប់'  # cures, spells and manuals of ritual or lucky days: a misread letter could mislead, so these stay out
 MISSED = {'1FEMC036897'}  # the reader did not see a whole line of these
 # shown first, with an English title (ours, unchecked)
 FIRST = {'1FEMC031159': 'The first awakening, a life of the Buddha', '1FEMC030209': 'Sutra on Nirvana', '1FEMC033688': 'Sutra on Blessings', '1FEMC034320': 'Lady Subhadra',
