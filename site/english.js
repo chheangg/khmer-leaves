@@ -19,7 +19,7 @@ const ENGLISH = {
 'spirits and {មេមុត} talk wildly, and say that all the medicines have turned {សាបម្លោះ}. And yet people only try to serve ghosts, spirits and {មេមុត}. They do not take the virtues of the Buddha,',
 'the Dhamma and the Sangha as what they lean on. Such people have closed themselves off and strayed from the virtues of the Three Jewels. They go and believe in spirits and hungry ghosts, which come to deceive'],
 '1FEMC034320': [
-'King Indra answered: “Old man, even the Lord {តិទេស្សរាជតរ} is a king, greater and nobler than we are. You are old already. As for {ចំណងតែល}',
+'King Indra answered: “Old man, even King {តិទេស្សរាជ} is a great king, greater and nobler than we are. You are old already. As for {ចំណងតែល}',
 'we are his subjects. What can we do about it, old man? As for the lady Subhadra, she is a young maiden, {ធ្មេញ្ជែ}, of a very rich man,',
 'a woman and still a girl. {រាផង} Where, old man? As for {ចំម្នងតែរ}, we are great, but will not let go. We {អថ្កាល}, old man.” “For the Buddha,',
 'the monk Gotama, I make merit and give alms, and grow in loving-kindness. All my 960 {កោត} of storehouses: there is nothing left over, not even a little, old man.',

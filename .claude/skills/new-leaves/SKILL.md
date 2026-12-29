@@ -1,0 +1,60 @@
+---
+name: new-leaves
+description: Add new Khmer palm-leaf manuscripts to the site from start to finish - find ones that are open, fetch photos, read them, cut them out, correct skipped and misread letters, translate, check and publish. Use when asked for more leaves or data, or to clean, patch, proofread, translate or re-cut leaves.
+---
+
+# New leaves, from finding them to publishing them
+
+Run everything from the repo root. Scripts are in `.claude/skills/new-leaves/scripts/`; their working files go to `data/work/` (not in git). Below, `PY` is `.venv/bin/python` and `$K` is that scripts folder.
+
+## Rules that do not bend
+- **Only what BDRC marks `AccessOpen` and `StatusReleased`.** Not open, withdrawn or unclear: leave it out. `fetch.py` checks each record.
+- **Never publish** SleukRith photos, its typed text, or models trained on it: no licence.
+- **Leave out cures, spells, divination and ritual manuals** (`CARE` in `library/make_leaves.py`, `drop()` in `pick.py`): a misread letter could mislead someone.
+- **Never ask the owner to label or correct leaves.**
+- Every machine reading, AI correction and AI translation is called that on the page. Nobody has checked them.
+- Fetch slowly (`fetch.py` waits between requests, and stops after three "busy" answers). Do not remove that.
+
+## 1. Find and fetch
+```
+curl -s 'https://archive.org/advancedsearch.php?q=collection:bdrc-khmermanuscripts&fl[]=identifier,title,subject&rows=6000&output=json' -o data/work/ia_list.json
+PY $K/pick.py            # groups titles by work, so the choice is varied; writes data/work/groups.json
+PY $K/fetch.py 100       # one photo per manuscript, into data/femc_photos/more; stop and restart freely
+PY $K/check_photos.py    # black and white, cut off, little text
+```
+Needs about 0.7 MB per photo and stops when the disk is under 2.8 GB free. Look at a few photos yourself: titles are sometimes wrong.
+
+## 2. Read
+`zsh $K/read.sh 24` reads every photo not read yet into `data/femc_photos/best_read.jsonl`. Then, **only when no proofreading is under way** (corrections count letters in this file):
+`cp data/femc_photos/best_read.jsonl data/femc_photos/site_read.jsonl`
+
+## 3. Cut out and build
+```
+PY library/make_leaves.py data/femc_photos/site_read.jsonl data/bdmeta site data/femc_photos/new data/femc_photos/many data/femc_photos/more
+```
+It cuts the leaf from its black background, drops torn leaves and those with too little text, applies `library/corrections.json`, and writes `site/leaves.js` and `site/text/`. (`data/bdmeta` holds BDRC's records, `W….ttl` and `MW….ttl`.)
+
+**Cutting correctly.** Look at each new leaf on the page, wide and at phone size:
+- The whole outline is there, no black corners, no second leaf, no letters lost at the edge.
+- A strip in the text list must not slice a letter. `near()` in `site/read.js` widens a strip over the gap beside it. If a letter is still cut in half, **the reader has probably skipped it**: the text is missing it too. Fix the text (step 4), not only the picture.
+
+## 4. Patch the reading
+```
+PY $K/sheets.py; node $K/shoot.mjs   # repeat shoot until it says 0 of 0
+PY $K/gaps.py                        # gaps between letters that have ink in them
+```
+Read `proofreading.md`, then go through both sets of sheets. About 1 gap in 10 is a real skipped letter. Then:
+`python3 $K/apply.py <files>` to see what would be refused, and again with `--write`. Rebuild (step 3).
+
+Corrections improve the text on the site. They did **not** improve the reader when it was taught with them (6.72% before, 6.73% after), so do not promise that.
+
+## 5. Translate
+Read `translating.md`. Translate **after** patching, from the rebuilt text in `site/text/<no>.json`, into `site/english.js`.
+
+## 6. Check and publish
+- `for t in titles rule old_spelling closest; do node test/$t.mjs & done; wait`
+- Every `{…}` in the English must be on its leaf; as many English lines as Khmer lines.
+- Look at several new leaves in Khmer and English, 1300 and 390 px wide: no sideways scrolling, pointing at a line marks the right place on the photo.
+- Update the counts in `README.md` and `docs/`.
+- Merging to `main` publishes. Do that only when the owner has asked for it, then check the live site.
+- Tell the owner how many leaves were added, how many left out and why, and what is still unchecked.

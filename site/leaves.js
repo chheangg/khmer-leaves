@@ -3,7 +3,7 @@ globalThis.READER='2026-12-29';globalThis.LEAVES=[
 {"no":"1FEMC031159","title":"បឋមសម្ពោធិ","la":"","en":"The first awakening, a life of the Buddha","w":2892,"h":237,"n":330,"u":29,"p":15,"of":33,"c":10},
 {"no":"1FEMC030209","title":"និព្វានសូត្រ","la":"","en":"Sutra on Nirvana","w":2901,"h":274,"n":299,"u":15,"p":15,"of":179,"c":11},
 {"no":"1FEMC033688","title":"មង្គុល្លសូត","la":"maṅgull Sūt","en":"Sutra on Blessings","w":2905,"h":248,"n":247,"u":24,"p":15,"of":95,"c":9},
-{"no":"1FEMC034320","title":"នាងសុភទ្រា បេត្តវនី","la":"nāṅsubhadrā","en":"Lady Subhadra","w":2895,"h":237,"n":264,"u":26,"p":15,"of":29,"c":13},
+{"no":"1FEMC034320","title":"នាងសុភទ្រា បេត្តវនី","la":"nāṅsubhadrā","en":"Lady Subhadra","w":2895,"h":237,"n":265,"u":26,"p":15,"of":29,"c":14},
 {"no":"1FEMC031791","title":"វិន័្យបរិវាស្សខន្ទ","la":"","en":"Monks’ rules: the time of probation","w":2898,"h":261,"n":341,"u":40,"p":15,"of":99,"c":1},
 {"no":"1FEMC030525","title":"ច្បាប់ត្រីនេតិ","la":"","en":"Chbab Trineti, a code of conduct","w":2889,"h":252,"n":248,"u":47,"p":15,"of":17,"c":10},
 {"no":"1FEMC034004","title":"ក្រុងមលិន","la":"","en":"King Milinda","w":2915,"h":295,"n":260,"u":24,"p":15,"of":203,"c":13},
