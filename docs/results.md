@@ -19,7 +19,7 @@ The reader was chosen on the checking lines. Then it read the 87 exam leaves (23
 - **The exam is the number to quote.** The checking lines were used to choose the reader, and most come from bundles it also trained on.
 - 71% of the exam's clusters come from one bundle, `kandal_tekvil_01`. If each of the 13 bundles counts the same, the present reader gets 9.9% wrong with the lines given, the earlier one 11.4%.
 - 3% of the exam leaves are under our 5% bar.
-- **A newer reader, not in this table.** On 29 December 2026 two more training runs were averaged, partly with practice from the site’s corrected leaves. On the checking lines it gets 6.5% wrong instead of 6.7% (856 mistakes instead of 884 in 13,142 clusters). It has not sat an exam, so 10.5% stays the number to quote. The leaves on the site were read by the earlier one.
+- **A newer reader, not in this table.** On 29 December 2026 two more training runs were averaged, partly with practice from the site’s corrected leaves. On the checking lines it gets 6.5% wrong instead of 6.7% (856 mistakes instead of 884 in 13,142 clusters). It has not sat an exam, so 10.5% stays the number to quote. It read the 65 newest leaves on the site; the other 448 were read by the one before it.
 - Unsure clusters are 11.8% of the exam, and 43.9% of them are wrong. Of the sure ones, 5.3% are wrong; for the earlier reader that was 4.8%. So it marks fewer letters, and misses slightly more.
 - These leaves were also part of the earlier reader's exam, and the version before the rare-cluster round read them too: 10.7%, photo only. Each reader was chosen before it saw them. They should not be used to choose between readers from now on: the next exam needs new leaves.
 
@@ -65,10 +65,10 @@ Claude compared the reader's text with the photo and changed a letter only where
 |---|---|
 | Blind trial, 6 typed leaves, 1,237 clusters | 8.5% wrong became 7.1% |
 | Its 22 changes | 19 right, 2 wrong, 1 made no difference |
-| Then on all 448 leaves of the site, 122,588 clusters | 5,890 changed (4.8%), 4,219 of them marked unsure; 191 are letters the reader had skipped |
+| Then on all 513 leaves of the site, 140,399 clusters | 6,538 changed (4.7%), 4,670 of them marked unsure; 214 are letters the reader had skipped |
 
 - Five of the 19 right changes removed marks from one line that was not writing. Six leaves are few.
-- The 448 leaves have no typed text, so nobody knows how many of those changes are right. On some Pali leaves Claude also used its memory of known texts, which can hide the scribe's own spelling.
+- The 513 leaves have no typed text, so nobody knows how many of those changes are right. On some Pali leaves Claude also used its memory of known texts, which can hide the scribe's own spelling.
 - Every change and its reason is in [corrections.json](../library/corrections.json). A Khmer reader found three of them; no person has checked the rest.
 
 ## The earlier reader
