@@ -8,6 +8,8 @@ Where Khmer palm-leaf manuscripts can be found online, and what we may do with t
 | **[Khmer Manuscript Heritage Project](https://khmer-manuscripts.bdrc.io/)** (BDRC) | 1,456,341 pages, by its own count | Free to look at. The manifest we read says "In Copyright", so we ask first |
 | **[National Library of Cambodia](https://sea.lib.niu.edu/islandora/object/seadl:cambodia)**, at Northern Illinois University | about 511 manuscripts, not checked by us | Not known yet |
 
+**EFEO is not on the site now.** On 29 December 2026 its photo site answered “503, unavailable”, so every title led to an empty page. The titles are kept in `library/efeo_titles.js` and come back only when the photos open.
+
 ## To check
 
 - **NAKALA is closed from 22 December to 4 January** (its host, Huma-Num, closed it as a security measure). So we have not seen these photos next to the reader yet.

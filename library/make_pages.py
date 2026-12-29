@@ -7,7 +7,7 @@ from pathlib import Path
 from PIL import Image
 from make_leaves import lay_out, pages
 read, books, site = map(Path, sys.argv[1:]); WIDE = 3000; kept = out = 0
-rows = {r['photo']: r for r in map(json.loads, read.open())}  # only books read to the end
+rows = {r['photo']: r for f in sorted(read.parent.glob('read*.jsonl')) for l in f.open() if l.endswith('\n') for r in [json.loads(l)]}  # every read*.jsonl beside it; a line still being written is left for next time
 whole = {d.name for d in books.iterdir() if d.is_dir() and (n := pages('data/bdmeta', d.name, f'{d.name}-0001.jpg').get('of')) and all(f'{d.name}-{p:04d}.jpg' in rows for p in range(1, n + 1))}
 for r in rows.values():
     if r['photo'].split('-')[0] not in whole: continue

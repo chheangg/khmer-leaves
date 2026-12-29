@@ -1,7 +1,7 @@
 // node test/titles.mjs   can every manuscript be found by its own titles, and by the same title spelled a little differently?
 import fs from 'fs'; import vm from 'vm'; import assert from 'assert';
 for (const f of ['engine', 'search']) vm.runInThisContext(fs.readFileSync(new URL(`../site/${f}.js`, import.meta.url), 'utf8'));
-vm.runInThisContext(fs.readFileSync(new URL('../site/titles.js', import.meta.url), 'utf8').replace('const TITLES', 'globalThis.TITLES'));
+vm.runInThisContext(fs.readFileSync(new URL('../library/efeo_titles.js', import.meta.url), 'utf8').replace('const TITLES', 'globalThis.TITLES'));
 const T = new Titles(TITLES); let n = 0, ok = 0, ten = 0, soft = 0, softOk = 0; const lost = [];
 TITLES.forEach((e, i) => { for (const t of [...e.km, ...e.la]) { const at = T.search(t).findIndex(h => h.at === i); n++; ok += at >= 0; ten += at >= 0 && at < 10; if (at < 0) lost.push(t); }
   if (e.km[0]) { const L = [...e.km[0]], k = L.findIndex((c, j) => j > 2 && /[ា-ៅ]/.test(c)); if (k > 0) { const t = L.filter((_, j) => j !== k).join(''); soft++; softOk += T.search(t).some(h => h.at === i); } } });
