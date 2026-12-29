@@ -30,4 +30,5 @@ function start(draw) {
     if ($('q')) $('q').ariaLabel = $('q').placeholder = W.search; const b = $('lang'); b.textContent = lang === 'km' ? 'English' : 'ខ្មែរ'; b.lang = lang === 'km' ? 'en' : 'km'; draw() };
   // on a phone the search box waits behind its button
   const bar = document.querySelector('.bar'); if (bar) { bar.querySelector('#find button').addEventListener('click', e => { if (!$('q').offsetWidth) { e.preventDefault(); bar.classList.add('open'); $('q').focus() } }); $('q').addEventListener('keydown', e => { if (e.key === 'Escape') bar.classList.remove('open') }) }
+  document.querySelectorAll('.go a').forEach(a => { if (a.pathname === location.pathname) a.setAttribute('aria-current', 'page') });
   $('lang').onclick = () => { lang = lang === 'km' ? 'en' : 'km'; try { localStorage.lang = lang } catch { } document.startViewTransition && !still ? document.startViewTransition(say) : say() }; say() }
