@@ -1,6 +1,6 @@
-"""python reader/publish.py eyes.pt lines.pt library/<manuscript>.json   reads every leaf of a manuscript, writes docs/leaves.js
+"""python reader/publish.py eyes.pt lines.pt library/<manuscript>.json   reads every leaf of a manuscript, writes site/leaves.js
 The text is published only if the manuscript has "checked": {"wrong": 0.05 or less, "by": who, "clusters": sample size}; wrong = share of wrong Khmer clusters, not letters.
-If not, only its title and photos are. The unchecked text goes to docs/draft.js, which git ignores.
+If not, only its title and photos are. The unchecked text goes to site/draft.js, which git ignores.
 Syllables corrected by a person ("ok") are kept; the computer only fills in the rest."""
 import glob, json, os, sys
 import numpy as np
@@ -32,4 +32,4 @@ if __name__ == '__main__':
             x = {'title': f"{M['title']}, {l['leaf']}", 'url': M['url'], 'by': M['by'], **{k: l[k] for k in ('img', 'w', 'h', 'crop', 'lines')}}
             draft.append(x if ok else {**x, 'draft': True}); out.append(x if ok else {k: v for k, v in x.items() if k != 'lines'})
     for name, x in (('leaves', out), ('draft', draft)):
-        open(os.path.join(ROOT, 'docs', name + '.js'), 'w').write('globalThis.LEAVES=' + json.dumps(x, ensure_ascii=False, separators=(',', ':')) + ';\n')
+        open(os.path.join(ROOT, 'site', name + '.js'), 'w').write('globalThis.LEAVES=' + json.dumps(x, ensure_ascii=False, separators=(',', ':')) + ';\n')

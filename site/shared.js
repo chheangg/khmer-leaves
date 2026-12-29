@@ -1,0 +1,23 @@
+// Used by all three pages: language, small helpers, and links
+const $ = i => document.getElementById(i), el = (t, c, x) => { const e = document.createElement(t); if (c) e.className = c; if (x) e.textContent = x; return e };
+const params = new URLSearchParams(location.search), still = matchMedia('(prefers-reduced-motion: reduce)').matches;
+let lang = (() => { try { return localStorage.lang } catch { } })() === 'en' ? 'en' : 'km', W = WORDS[lang];
+const num = n => lang === 'km' ? String(n).replace(/\d/g, d => '០១២៣៤៥៦៧៨៩'[d]) : String(n);
+const size = e => e.parts.reduce((a, p) => a + p[2], 0), key = e => e.no || e.parts[0][1].split('.').pop();
+const kinds = new Map(); TITLES.forEach(e => { const k = kinds.get(e.kind[0]) || kinds.set(e.kind[0], {n: 0, km: e.kind[1]}).get(e.kind[0]); k.n++ });
+const order = [...kinds.keys()].sort((a, b) => kinds.get(b).n - kinds.get(a).n);
+const kindName = k => k === '*' ? W.all : lang === 'km' ? kinds.get(k).km : k, about = k => ABOUT[k]?.[lang] || '';
+const link = (page, o) => { const p = new URLSearchParams(Object.entries(o).filter(x => x[1] != null && x[1] !== '')); return page + (p.size ? '?' + p : '') };
+// a title with every place the search matches marked; whole letters with their feet and vowels, never half of one
+function marked(t, q) { const out = el('span'), on = []; if (q) for (let i = t.indexOf(q); i >= 0; i = t.indexOf(q, i + q.length)) on.push([i, i + q.length]);
+  let i = 0, last = null; for (const [g] of t.matchAll(/[ក-ឳ](?:្[ក-ឳ]|[ា-៑៓៝])*|[^]/gu)) { const z = i + g.length, hit = on.some(([a, b]) => i < b && z > a); if (!last || last.hit !== hit) { last = {hit, e: el(hit ? 'mark' : 'span')}; out.append(last.e) } last.e.textContent += g; i = z }
+  return out }
+// a tied bundle seen from its long side, as thick as asked
+function bundle(high) { const s = el('span', 'side'), l = el('span', 'lv'); l.style.height = Math.max(3, Math.round(high)) + 'px'; s.ariaHidden = true; s.append(el('span', 'cv'), l, el('span', 'cv'), el('span', 'cd a'), el('span', 'cd b')); return s }
+// things that arrive when they are first seen
+const seen = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) { e.target.classList.add('in'); seen.unobserve(e.target) } }), {rootMargin: '0px 0px -6% 0px'});
+const arrive = (e, i = 0) => { e.classList.add('come'); e.style.setProperty('--i', i); seen.observe(e); return e };
+function start(draw) {
+  const say = () => { W = WORDS[lang]; document.documentElement.lang = lang; document.querySelectorAll('[data-t]').forEach(e => e.textContent = W[e.dataset.t]); document.querySelectorAll('[data-a]').forEach(e => e.ariaLabel = W[e.dataset.a]);
+    if ($('q')) $('q').ariaLabel = $('q').placeholder = W.search; const b = $('lang'); b.textContent = lang === 'km' ? 'English' : 'ខ្មែរ'; b.lang = lang === 'km' ? 'en' : 'km'; draw() };
+  $('lang').onclick = () => { lang = lang === 'km' ? 'en' : 'km'; try { localStorage.lang = lang } catch { } document.startViewTransition && !still ? document.startViewTransition(say) : say() }; say() }

@@ -1,6 +1,6 @@
 // If a reader (AI or person) gets some letters wrong, can search still find the word?
 // node test/noise.mjs path/to/docs.tsv   (id <tab> Khmer text; the text is not stored in this repository)
-import fs from 'node:fs'; import '../docs/engine.js';
+import fs from 'node:fs'; import '../site/engine.js';
 const {Index, METHODS} = Abugida, LEAVES = 1000, SIZE = 300, WIN = 32, QUERIES = 300;
 let seed = 7; const rnd = () => (seed = (seed * 1103515245 + 12345) % 2147483648) / 2147483648, pick = a => a[Math.floor(rnd() * a.length)];
 const khmer = s => (s.match(/[\u1780-\u17d3\u17dd]+/g) || []).join(' ');

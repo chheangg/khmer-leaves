@@ -1,0 +1,14 @@
+# What did not help
+
+Kept so that nobody has to try it twice, us included.
+
+- **More training rounds on the reader's own readings.** 8.8%, 9.2% and 9.3% in turn. Their average, 8.7%, became the earlier reader.
+- **Restarting at full learning speed.** Errors rose before they fell. A tenth of the speed kept the reader steady but taught it nothing new.
+- **Averaging what several readers see.** They put the same letter at slightly different places, so the average smears. With the letters lined up first it does help the picture alone (7.4% to 6.9%), but almost nothing is left after word sense (6.86% to 6.78%), for three times the work.
+- **A bigger reader.** Six layers and half as wide again: 7.4% with word sense, against 6.9% for the sharper one.
+- **Letting the reader write any cluster it has the parts for.** 20,128 more clusters became possible. Used carefully, 6.85% became 6.80%; used freely, 7.27%.
+- **Practice for clusters never seen.** The rare-cluster round helped a little with rare ones (212 missed became 207, of 520), but all 112 never-seen ones are still wrong.
+- **Adding the typed Tipiṭaka to the word sense.** 8.16% against 8.07% with the leaves alone: scribes do not spell like the printed books.
+- **A close-up second look.** A small network looks again at each doubtful letter, its signs, feet and vowels. 7.89% became 7.73% on lines not used to set it, with 41 lines better and 36 worse. Too small to trust, so it is off. The code is in `reader/closeup.py` and `reader/second.py`.
+- **Corrections by an AI.** Claude corrected 25 pieces without seeing the typed text. Three changes helped, five did harm, so none of its corrections are used.
+- **Printed books as the answer key.** On Pali leaves the reader's sure clusters differ from the book 12% of the time, but on the exam only 4.5% of them are wrong. Much of the difference is the scribe's spelling, not the reader.
