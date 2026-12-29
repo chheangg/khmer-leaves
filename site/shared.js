@@ -5,6 +5,11 @@ let lang = (() => { try { return localStorage.lang } catch { } })() === 'en' ? '
 const num = n => lang === 'km' ? String(n).replace(/\d/g, d => '០១២៣៤៥៦៧៨៩'[d]) : String(n);
 const size = e => e.parts.reduce((a, p) => a + p[2], 0), key = e => e.no || e.parts[0][1].split('.').pop();
 const kinds = new Map(SHELF.filter(k => k[3]).map(([k, en, km, n]) => [k, {en, km, n}])), kindAt = c => SHELF[c.charCodeAt() - 97][0], order = [...kinds.keys()];
+// each publish gives its files a new address (see pages.yml), so a browser never mixes an old file with a new one
+const V = new URL(document.currentScript.src).search;
+// how many pages of a manuscript have text
+const pagesRead = l => l.z ? 0 : (l.r || []).reduce((n, x, i) => n + (i % 2 ? x + 1 : -x), 0) + (l.r?.some((a, i) => i % 2 === 0 && l.p >= a && l.p <= l.r[i + 1]) ? 0 : 1);
+const pagesEnglish = l => !l.e ? 0 : l.t ? l.t.reduce((n, x, i) => n + (i % 2 ? x + 1 : -x), 0) : 1;
 // what a manuscript is: its own overview where we know the work, else what its subject is. [name, words, page to read more]
 const whatIs = (work, kind) => { const w = work && works.all[work - 1]; return [w ? w[0] : '', w && (lang === 'en' ? w[1] : w[2]) || about(kind), w ? lang === 'en' ? w[3] && 'https://en.wikipedia.org/wiki/' + encodeURIComponent(w[3].replaceAll(' ', '_')) : w[4] && 'https://km.wikipedia.org/wiki/' + encodeURIComponent(w[4].replaceAll(' ', '_')) : ''] };
 const kindName = k => k === '*' ? W.all : kinds.get(k)[lang], about = k => ABOUT[k]?.[lang] || '';
@@ -14,8 +19,8 @@ function marked(t, q) { const out = el('span'), on = []; if (q) for (let i = t.i
   let i = 0, last = null; for (const [g] of t.matchAll(/[ក-ឳ](?:្[ក-ឳ]|[ា-៑៓៝])*|[^]/gu)) { const z = i + g.length, hit = on.some(([a, b]) => i < b && z > a); if (!last || last.hit !== hit) { last = {hit, e: el(hit ? 'mark' : 'span')}; out.append(last.e) } last.e.textContent += g; i = z }
   return out }
 // a leaf's text comes only when it is needed
-LEAVES.forEach((l, i) => { l.kind = kindAt(LEAFKIND[i]); l.work = globalThis.works?.leaf[i]; l.img = `leaves/${l.no}.webp`; l.small = `leaves/${l.no}-s.webp`; l.url = `https://library.bdrc.io/show/bdr:W${l.no}` });
-const full = async l => l && (l.cut ? l : Object.assign(l, await (await fetch(`text/${l.no}.json`)).json()));
+LEAVES.forEach((l, i) => { l.kind = kindAt(LEAFKIND[i]); l.work = globalThis.works?.leaf[i]; l.img = `leaves/${l.no}.webp`; l.small = `leaves/${l.no}-s.webp`; l.url = `https://library.bdrc.io/show/bdr:MW${l.no}` });
+const full = async l => l && (l.cut ? l : Object.assign(l, await (await fetch(`text/${l.no}.json${V}`)).json()));
 // the box around some letters
 const spot = (s, a = 0, b = s.length) => { const x = s.slice(a, b).map(c => c.box); return [Math.min(...x.map(b => b[0])), Math.min(...x.map(b => b[1])), Math.max(...x.map(b => b[2])), Math.max(...x.map(b => b[3]))] };
 // a tied bundle seen from its long side, as thick as asked

@@ -88,3 +88,10 @@ footer{line-height:2.3}footer a{padding-block:8px}#facts dd a{display:inline-blo
 @media(prefers-reduced-motion:reduce){*,::before,::after{transition:none!important;animation:none!important}::view-transition-group(*),::view-transition-old(*),::view-transition-new(*){animation:none!important}}
 /* what the manuscript is, and where to read more */
 #what{max-width:46ch;line-height:1.75;margin-bottom:10px}#links{display:flex;flex-wrap:wrap;gap:4px 24px;margin-bottom:24px}#links a{display:inline-block;padding-block:8px}#links:empty,#what:empty{display:none}.brief{color:var(--soot-2);max-width:60ch}
+/* a manuscript with all its pages, and works on a shelf */
+#leaves{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:22px 24px;margin-top:20px}#leaves a{display:block;text-decoration:none;font-size:14px;color:var(--soot-3)}#leaves img{display:block;width:100%;object-fit:cover;background:var(--ground);opacity:.5;margin-bottom:4px}#leaves .has img{opacity:1}#leaves .has a{color:var(--soot)}#leaves a:hover{text-decoration:underline}
+#contents{line-height:44px;color:var(--wall)}#begin{background:var(--palm);border-color:var(--palm);color:var(--wall)}.cover #count{color:var(--soot-2)}
+#list .work{padding:52px 0 14px;border-bottom:1px solid var(--soot)}#list .work:first-child{padding-top:20px}.work h2{font:400 28px/1.9 var(--title)}.work .path,.work .brief{font-weight:400;font-size:16px}
+@media(max-width:900px){.cover main{padding-top:20px}.cover:not(.plain) aside{order:0}#leaves{grid-template-columns:1fr 1fr;gap:16px}.work h2{font-size:24px}}
+#leaves img:not(.in){visibility:hidden}
+@media(max-width:900px){.cover:not(.plain) aside{display:contents}.cover #facts{order:3}.cover main{gap:10px}}

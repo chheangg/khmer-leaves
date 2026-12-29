@@ -12,7 +12,7 @@ let visits = 0;
 start(() => {
   $('wall').replaceChildren(...LEAVES.slice(0, 11).map((l, i) => { const li = el('li'), a = el('a'), im = el('img'), b = el('b', '', l.title); a.href = link('read.html', {b: l.no}); im.src = i ? l.small : l.img; im.alt = ''; im.width = l.w; im.height = l.h; im.loading = i < 3 ? 'eager' : 'lazy'; b.lang = 'km';
     a.append(im, b, el('span', '', lang === 'en' ? l.en || l.la : l.la)); a.onclick = () => { im.style.viewTransitionName = 'leaf' }; li.append(a); return arrive(li, i % 2) }));
-  const long = LEAVES.filter(l => l.of), sum = String(long.reduce((a, l) => a + l.of, 0)).replace(/\B(?=(\d{3})+$)/, lang === 'km' ? '\u00a0' : ','); const read = long.reduce((a, l) => a + (l.z ? 0 : l.r ? l.r.reduce((n, x, i) => n + (i % 2 ? x + 1 : -x), 0) : 1), 0); $('why2').textContent = W.why2(num(read), num(sum));
+  const long = LEAVES.filter(l => l.of), sum = String(long.reduce((a, l) => a + l.of, 0)).replace(/\B(?=(\d{3})+$)/, lang === 'km' ? '\u00a0' : ','); const read = long.reduce((a, l) => a + pagesRead(l), 0); $('why2').textContent = W.why2(num(read), num(sum));
   if (visits) { $('visits').textContent = W.visits(num(visits)); $('visits').hidden = false }
   $('all').textContent = W.allleaves(num(LEAVES.length)); $('all').hidden = LEAVES.length < 12; $('all').href = link('search.html', {kind: 'photo'});
   $('groups').replaceChildren(...GROUPS.map(([g, ks], i) => { const s = el('section'), t = el('div', 'stack'), ul = el('ul'); t.append(arrive(bundle(all([g, ks]) / most * (innerWidth > 900 ? 190 : 70)), i));

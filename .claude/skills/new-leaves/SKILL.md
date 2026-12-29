@@ -61,6 +61,7 @@ A leaf on the site is one page of a book. To give the other pages text too:
 ```
 PY $K/book.py 1FEMC034320      # every photo of that book, slowly, one book at a time
 zsh $K/read_books.sh           # our reader; can run while book.py fetches
+zsh $K/queue_books.sh 60       # or both, for every book of up to 60 pages, shortest first
 PY library/make_pages.py data/femc_photos/books/read.jsonl data/femc_photos/books site
 ```
 then build again (step 3) so `leaves.js` knows which pages have text. Only books read to the end are used. Photos are not copied: the page shows them from BDRC. These pages have the machine's reading alone, and the page says so.
