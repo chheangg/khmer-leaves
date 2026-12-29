@@ -10,9 +10,9 @@ import numpy as np
 from PIL import Image, ImageFilter
 from scipy import ndimage as nd
 
-READER = '2026-12-28'  # which reader wrote the text: corrections people make belong to one reading
+READER = '2026-12-29'  # which reader wrote the text: corrections people make belong to one reading
 WIDE, SURE = 3000, .85
-CARE = 'ថ្នាំ|ថ្នាំ|តម្រា|តំរា|តម្រ|មន្ត|មន្ដ|យ័ន្ត|យ័ន្ដ|យន្ត|គាថា|ស្នេហ៍|អំពើ'  # cures and spells: a misread letter could mislead, so these stay out
+CARE = 'ថ្នាំ|ថ្នាំ|តម្រា|តំរា|តម្រ|មន្ត|មន្ដ|យ័ន្ត|យ័ន្ដ|យន្ត|គាថា|ស្នេហ៍|អំពើ|ក្បួន'  # cures, spells and manuals of ritual or lucky days: a misread letter could mislead, so these stay out
 # shown first, with an English title (ours, unchecked)
 FIRST = {'1FEMC031159': 'The first awakening, a life of the Buddha', '1FEMC030209': 'Sutra on Nirvana', '1FEMC033688': 'Sutra on Blessings', '1FEMC034320': 'Lady Subhadra',
          '1FEMC031791': 'Monks’ rules: the time of probation', '1FEMC030525': 'Chbab Trineti, a code of conduct', '1FEMC034004': 'King Milinda', '1FEMC033371': 'The wedding blessing',
@@ -57,6 +57,26 @@ def lay_out(row, at):
     return dict(lines=lines, cut=cuts, guess=guess)
 
 
+def corrected(row, fixes, no):
+    """Mistakes found by comparing the text with the photo, from corrections.json: [line, letter, read as, should be, why], both counted from 0. Read as "": the reader skipped a letter before this place."""
+    gone, new = [], []
+    for j, i, was, now, *_ in fixes:
+        line = row['lines'][j] if j < len(row['lines']) else []
+        if not was and 0 < i < len(line): a, b = line[i - 1]['box'], line[i]['box']; new.append((j, i, {'t': now, 'sure': 1, 'or': '', 'box': [a[2], min(a[1], b[1]), max(a[2] + 1, b[0]), max(a[3], b[3])]})); continue
+        if i >= len(line) or line[i]['t'] != was: print(f'{no}: line {j} letter {i} is not {was}, left alone'); continue
+        if now: line[i].update(t=now, sure=1, **{'or': ''})
+        else: gone.append((j, i))
+    for j, i, c in sorted([*((j, i, None) for j, i in gone), *new], key=lambda x: x[:2], reverse=True): row['lines'][j].insert(i, c) if c else row['lines'][j].pop(i)
+    row['lines'] = [l for l in row['lines'] if l]  # a line with nothing left was never writing
+    return row
+
+
+def pages(folder, no, photo):
+    """Which page of the manuscript this is, and how many there are."""
+    n = [int(m[1]) for f in Path(folder).glob(f'*{no}.ttl') if (m := re.search(r'volumePagesTotal\s+(\d+)', f.read_text()))]; p = re.fullmatch(no + r'-(\d{4})\.jpg', photo)
+    return {'p': int(p[1]), 'of': n[0]} if n and p and int(p[1]) <= n[0] else {}
+
+
 def record(folder, no):
     """Title from BDRC's record, without the page range some of them end with."""
     text = lambda r: (folder / f'{r}.ttl').read_text(errors='ignore') if (folder / f'{r}.ttl').exists() else ''
@@ -76,6 +96,7 @@ if __name__ == '__main__':
     read, meta, site, *folders = map(Path, sys.argv[1:]); done = read.parent / 'cut.json'; old = json.loads(done.read_text()) if done.exists() else {}
     rows = {}
     for r in map(json.loads, read.open()): rows[r['photo'].split('-')[0]] = r
+    fixes = json.loads((Path(__file__).parent / 'corrections.json').read_text()); rows = {no: corrected(r, fixes.get(no, []), no) for no, r in rows.items()}
     where = {no: next(f / r['photo'] for f in folders if (f / r['photo']).exists()) for no, r in rows.items()}
     for d in ('leaves', 'text'): (site / d).mkdir(exist_ok=True)
     with ProcessPoolExecutor(2) as pool:
@@ -90,7 +111,7 @@ if __name__ == '__main__':
             for f in (site / 'leaves' / f'{no}.webp', site / 'leaves' / f'{no}-s.webp', site / 'text' / f'{no}.json'): f.unlink(missing_ok=True)
             old.pop(no); continue
         t = lay_out(rows[no], at); (site / 'text' / f'{no}.json').write_text(json.dumps(t, ensure_ascii=False, separators=(',', ':')))
-        out.append({'no': no, 'title': km, 'la': la, 'en': FIRST.get(no, ''), 'w': at['w'], 'h': at['h'], 'n': sum(map(len, t['lines'])), 'u': sum(g[0] < SURE * 100 for l in t['guess'] for g in l)})
+        out.append({'no': no, 'title': km, 'la': la, 'en': FIRST.get(no, ''), 'w': at['w'], 'h': at['h'], 'n': sum(map(len, t['lines'])), 'u': sum(g[0] < SURE * 100 for l in t['guess'] for g in l), **pages(meta, no, rows[no]['photo']), **({'c': len(fixes[no])} if no in fixes else {})})  # c: letters changed when it was compared with the photo
         inside.append(['|'.join(c['t'] for c in l) for l in t['lines']])
     done.write_text(json.dumps(old))
     (site / 'leaves.js').write_text('// Whole leaves with their photo. Text read by machine, not checked by a person. Photos and titles: BDRC, public domain and CC0. Made by library/make_leaves.py\n'

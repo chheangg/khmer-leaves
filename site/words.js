@@ -1,6 +1,6 @@
 // Everything the pages say. The Khmer follows Khmer Wikipedia's wording and way of writing (CC BY-SA 4.0): see docs/design.md
 const WORDS = {
-en: {plain: 'Read by machine. Nobody has checked it yet, so expect mistakes. Press a line to turn it over and see it on the original.',times: n => `${n} times on this leaf`,more_titles: 'Titles at BDRC', atbdrc: 'Open at BDRC', copies: (n, c) => c === 1 ? 'One manuscript at BDRC' : `${n} manuscripts at BDRC`,allleaves: n => `See all ${n} leaves`,
+en: {visits: n => `${n} visits so far`, unread: 'This page has not been read by the machine yet, so there is only the photo, straight from BDRC.', toread: 'Go to the page with text', paper: 'Paper',wrong: 'A problem?', tellus: 'Ask us to remove or correct this leaf',plain: 'Read by machine. Nobody has checked it yet, so expect mistakes. Press a line to turn it over and see it on the original.', looked: n => `Read by machine, then compared with the photo by AI, which changed ${n} letters. No person has checked it yet, so expect mistakes. Press a line to turn it over and see it on the original.`,times: n => `${n} times on this leaf`,more_titles: 'Titles at BDRC', atbdrc: 'Open at BDRC', copies: (n, c) => c === 1 ? 'One manuscript at BDRC' : `${n} manuscripts at BDRC`,allleaves: n => `See all ${n} leaves`,
   annotate: "Annotate",
   model: "The reader",
   fix: "Correct the text",
@@ -55,8 +55,8 @@ en: {plain: 'Read by machine. Nobody has checked it yet, so expect mistakes. Pre
   c_made: "Text read by machine. English titles and texts are translated by AI, not checked:",
   part: n => `Bundle ${n}`, of: (a, b) => `${a} of ${b}`, line: n => `line ${n}`, found: (a, b, n) => `${a} – ${b} of ${n}`,
   groups: {"buddhism": "Buddhism", "literature": "Literature", "law": "Law and conduct", "other": "Other"}},
-km: {plain: "អត្ថបទនេះអានដោយកុំព្យូទ័រ ។ មិនទាន់មានអ្នកពិនិត្យទេ ដូច្នេះអាចមានកំហុស ។ ចុចលើបន្ទាត់ណាមួយ ដើម្បីមើលរូបដើម ។",times: n => `មាន ${n} កន្លែងលើស្លឹកនេះ`,more_titles: 'ចំណងជើងនៅ BDRC', atbdrc: 'មើលនៅ BDRC', copies: n => `សាស្ត្រាចំនួន ${n} នៅ BDRC`,allleaves: n => `មើលទាំងអស់ ${n} សន្លឹក`,
-  annotate: "ជួយកែអក្សរ",
+km: {visits: n => `មានអ្នកចូលមើល ${n} ដង`, unread: 'ទំព័រនេះមិនទាន់បានអានទេ ។ មានតែរូបភាពពី BDRC ។', toread: 'ទៅកាន់ទំព័រដែលមានអត្ថបទ', paper: 'អត្ថបទស្រាវជ្រាវ',wrong: 'មានបញ្ហា ?', tellus: 'សុំឱ្យយើងដកចេញ ឬកែស្លឹកនេះ',plain: "អត្ថបទនេះអានដោយកុំព្យូទ័រ ។ មិនទាន់មានអ្នកពិនិត្យទេ ដូច្នេះអាចមានកំហុស ។ ចុចលើបន្ទាត់ណាមួយ ដើម្បីមើលរូបដើម ។", looked: n => `អត្ថបទនេះអានដោយកុំព្យូទ័រ រួច AI ផ្ទៀងជាមួយរូបដើម ហើយកែ ${n} អក្សរ ។ មិនទាន់មានអ្នកពិនិត្យទេ ដូច្នេះអាចមានកំហុស ។ ចុចលើបន្ទាត់ណាមួយ ដើម្បីមើលរូបដើម ។`,times: n => `មាន ${n} កន្លែងលើស្លឹកនេះ`,more_titles: 'ចំណងជើងនៅ BDRC', atbdrc: 'មើលនៅ BDRC', copies: n => `សាស្ត្រាចំនួន ${n} នៅ BDRC`,allleaves: n => `មើលទាំងអស់ ${n} សន្លឹក`,
+  annotate: "ជួយកែ",
   model: "កម្មវិធីអានអក្សរ",
   fix: "ជួយកែអក្សរ",
   a_pick: "ជ្រើសរើសស្លឹករឹតមួយ",
@@ -87,7 +87,7 @@ km: {plain: "អត្ថបទនេះអានដោយកុំព្យូ�
   unflip: "មើលអត្ថបទវិញ",
   near: "ពាក្យស្រដៀងគ្នា",
   notfound: "គ្មានសាស្ត្រានេះនៅក្នុងបណ្ណាល័យទេ ។",
-  tag: "កាលណាគេចារអក្សរឡើងស្លឹករឹតហើយ គេលែងហៅថា ស្លឹករឹតទៀតហើយ គឺហៅថា “សាស្ត្រា” វិញ ។",
+  tag: "កាលណាគេចារអក្សរឡើងស្លឹករឹតហើយ គេលែងហៅថា ស្លឹករឹតទៀតហើយ គឺហៅថា «សាស្ត្រា» វិញ ។",
   search: "ស្វែងរក",
   kinds: "ប្រភេទ",
   kind: "ប្រភេទ",

@@ -56,6 +56,20 @@ For a rate, AI judges (Claude) looked at a random 320 of the present reader's 88
 
 **Where the mistakes are.** Clusters typed 10 times or fewer in training are 5% of the checking lines and about a third of the mistakes; those never typed there are always wrong. 42% of the mistakes are only a vowel or sign. A space beside a cluster does no harm, but the last cluster of a line is wrong twice as often, partly because ៈ and ះ drawn far from their letter are left out.
 
+## Proofreading by AI
+
+Claude compared the reader's text with the photo and changed a letter only where both the ink and the words around it asked for it.
+
+| | |
+|---|---|
+| Blind trial, 6 typed leaves, 1,237 clusters | 8.5% wrong became 7.1% |
+| Its 22 changes | 19 right, 2 wrong, 1 made no difference |
+| Then on 99 leaves of the site, 29,861 clusters | 1,259 changed (4.2%), 954 of them marked unsure |
+
+- Five of the 19 right changes removed marks from one line that was not writing. Six leaves are few.
+- The 99 leaves have no typed text, so nobody knows how many of those changes are right. On some Pali leaves Claude also used its memory of known texts, which can hide the scribe's own spelling.
+- Every change and its reason is in [corrections.json](../library/corrections.json). No person has checked them.
+
 ## The earlier reader
 
 Its exam was run once, on 179 leaves (48,018 clusters) that were never used for training or for choosing settings. The reader was frozen first. About half of those leaves are in training now, so this table cannot be compared with the one above.
