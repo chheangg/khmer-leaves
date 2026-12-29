@@ -1,0 +1,14 @@
+# Translating a leaf into English
+
+Source: `site/text/<no>.json` (after corrections). Output: one entry in `site/english.js`, one string per written line.
+
+1. **Read the whole leaf first.** Who is speaking, to whom, and which story, rule or chant is it? A leaf usually starts and stops in the middle of a sentence; let it.
+2. **Read old spellings by sound.** ហ្យើ = ហើយ, ព្យី = ពី, រ added after a vowel, a last consonant written as a foot (ព្រះប្ទា = ព្រះបាទ, a king's title).
+3. **Plain, natural English.** Short sentences. Name the speaker when the leaf makes it clear.
+4. **What you cannot follow stays in Khmer**, in braces, exactly as on the leaf: `even King {តិទេស្សរាជ} is a great king`. Never `[…]`, never a guess dressed up as a translation. Keep the piece short: only the words that are not understood.
+5. **Names:** use the usual English form when sure (Indra, Gotama, Subhadra). If a king, god or place cannot be identified, keep the Khmer and do not say who it is.
+6. Pali: translate it if you know the passage or can parse it; otherwise keep it in braces.
+7. Meaning that depends on a letter the reader was unsure of (a low number in `guess`) is doubtful: look at the photo.
+8. If a word makes no sense, the reader may have skipped or misread a letter. Look at the photo and correct the reading first.
+
+Check with a script: same number of lines as the Khmer, and every `{…}` found on that leaf.
