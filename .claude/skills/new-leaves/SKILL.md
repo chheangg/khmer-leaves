@@ -48,7 +48,7 @@ PY $K/gaps.py                        # gaps between letters that have ink in the
 Read `proofreading.md`, then go through both sets of sheets. About 1 gap in 10 is a real skipped letter. Then:
 `python3 $K/apply.py <files>` to see what would be refused, and again with `--write`. Rebuild (step 3).
 
-Corrections improve the text on the site. They did **not** improve the reader when it was taught with them (6.72% before, 6.73% after), so do not promise that.
+Corrections improve the text on the site. Teaching only the word sense with them did nothing for the reader (6.72% before, 6.73% after). Practice lines made from them, in two averaged training runs, came with a small gain (6.73% to 6.51%), so never promise more.
 
 ## 5. Translate
 Read `translating.md`. Translate **after** patching, from the rebuilt text in `site/text/<no>.json`, into `site/text/en/<no>.json`, then build again so the leaf is marked as translated.
