@@ -15,6 +15,7 @@ WIDE = 640
 CONSONANT = .5  # extra weight of the main consonant
 HANDS = 'hands' in sys.argv[7:]  # round four: letters bent like another scribe's, thicker and thinner strokes, hidden strips
 BIG = 'big' in sys.argv[7:]; Z = 2 if BIG else 1  # round five: every line cut from a picture twice as big (reader/detail.py)
+BOXES = not BIG
 GENTLE = 'gentle' in sys.argv[7:]; MANY = 2 if GENTLE else 1  # round six: a tenth of the speed, two batches a step, and a running average of the reader
 root, eyes, out = sys.argv[1:4]; steps = int(sys.argv[4]) if len(sys.argv) > 4 else 4000
 torch.manual_seed(1); dev = 'mps' if torch.backends.mps.is_available() else 'cpu'
@@ -43,7 +44,7 @@ def damage(g, rng):
         if rng.random() < .6: g = gaussian_filter(grey_erosion(g, 2 * Z + 1) if rng.random() < .7 else g, rng.uniform(.4, 1) * Z)
         g = np.clip((g - np.median(g)) * rng.uniform(1.3, 4) + 170, 0, 255) + gaussian_filter(rng.normal(0, 1, g.shape), (.6 * Z, rng.uniform(8, 40) * Z)) * rng.uniform(50, 350) * Z
     g = g + rng.normal(0, rng.uniform(0, 10), g.shape)
-    if not BIG and rng.random() < .3:  # from round five no boxes: one can cover a letter, and then the reader learns to guess
+    if BOXES and rng.random() < .3:  # from round five no boxes: one can cover a letter, and then the reader learns to guess
         for _ in range(rng.integers(1, 3)): y, x = rng.integers(h), rng.integers(w); g[y:y + rng.integers(4, 20) * Z, x:x + rng.integers(6, 40) * Z] = rng.uniform(40, 240)
     return g
 

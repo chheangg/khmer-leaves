@@ -55,6 +55,8 @@ def page_lines(p, rules, z=1):
 
 
 class LineReader(nn.Module):
+    hide = 0.  # in training: how often the memory of a whole cluster is switched off
+
     def __init__(self, vocab, w=40, d=256, layers=4, fine=False):
         super().__init__()
         # a second look at a picture twice as big, added to the first look; it starts at zero, so nothing already learned is lost
@@ -86,8 +88,12 @@ class LineReader(nn.Module):
     def forward(self, x):
         y = self.fold(self.look(x)); y = self.join(y.permute(0, 3, 1, 2).flatten(2))
         for n, s in zip(self.near, self.see): y = s(y + n(y.transpose(1, 2)).transpose(1, 2))
+        return self.say(y)
+
+    def say(self, y):
         y = self.last(y)
-        return y @ torch.cat([self.none, self.made @ self.part + self.own]).T + self.bias  # step 0 = nothing new here
+        own = self.own * (torch.rand(len(self.own), 1, device=y.device) >= self.hide) if self.training and self.hide else self.own
+        return y @ torch.cat([self.none, self.made @ self.part + own]).T + self.bias  # step 0 = nothing new here
 
 
 def ready(g, dy=0):
@@ -95,13 +101,20 @@ def ready(g, dy=0):
     return flatten(g, z)[a:a + READ * z]
 
 
-def fit(g):
+def dark(g):
+    """ink dark on a light leaf: a strip with white writing on black is turned round"""
+    z = g.shape[0] // TALL; x = ready(np.asarray(g, np.float32))[20 * z:76 * z]; return g if ((x - x.mean()) ** 3).mean() <= .3 * x.std() ** 3 else 255 - np.asarray(g)
+
+
+def fit(g, turn=False):
     """a strip, made ready and padded for the reader"""
-    x = ready(np.asarray(g, np.float32)); return np.pad(x, ((0, 0), (0, -x.shape[1] % (16 * x.shape[0] // READ)))).astype(np.float32)
+    x = ready(np.asarray(dark(g) if turn else g, np.float32)); return np.pad(x, ((0, 0), (0, -x.shape[1] % (16 * x.shape[0] // READ)))).astype(np.float32)
 
 
 def open_lines(path):
-    z = torch.load(path, map_location='cpu', weights_only=True); net = LineReader(z['vocab'], fine='fine.0.weight' in z['net']); net.load_state_dict(z['net']); return net.eval(), z
+    z = torch.load(path, map_location='cpu', weights_only=True); net = LineReader(z['vocab'], d=z['net']['part'].shape[1], layers=sum(k.startswith('near.') and k.endswith('.weight') for k in z['net']), fine='fine.0.weight' in z['net']); net.load_state_dict(z['net'])
+    net.turn = bool(z.get('turn')); net.text = z.get('text')  # turn: white writing on black is turned round first. text: the lines its word sense learns from
+    return net.eval(), z
 
 
 def best(logits, vocab):

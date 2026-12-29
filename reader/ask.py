@@ -1,4 +1,4 @@
-"""python reader/ask.py models/big reader.pt out.pkl how_many folder_of_test_leaves   which pieces of new leaves are most worth a person's time? one per manuscript, readable, with a few letters the reader is unsure of"""
+"""python reader/ask.py models/big reader.pt out.pkl how_many folder_of_test_leaves [earlier.pkl ...]   which pieces of new leaves are most worth a person's time? one per manuscript, readable, with a few letters the reader is unsure of"""
 import os, pickle, re, sys
 import numpy as np
 from detail import strips
@@ -8,11 +8,11 @@ from words import open_words
 
 D, reader, out = sys.argv[1:4]; many = int(sys.argv[4]); net, _ = open_lines(reader); net.to('mps'); W = open_words()
 at, I = pickle.load(open(D + '/new.pkl', 'rb')); G = strips(D + '/new.bin', at); exam = {r[0] for r in pickle.load(open(D + '/exam.pkl', 'rb'))[1]}; saved = set(os.listdir(sys.argv[5]))
-book = lambda f: re.split('[-_]', f)[0]; no = {book(f) for f in exam | saved}; rng = np.random.default_rng(7); M = {}
+book = lambda f: re.split('[-_]', f)[0]; asked = {o['leaf'] for f in sys.argv[6:] for o in pickle.load(open(f, 'rb'))}; no = {book(f) for f in exam | saved | asked}; rng = np.random.default_rng(7); M = {}
 for i, r in enumerate(I):
     if book(r[0]) not in no: M.setdefault(book(r[0]), []).append(i)
 print(len(I), 'lines;', len({book(r[0]) for r in I}), 'manuscripts,', len(M), 'left after leaving out the exam ones', flush=True); C = []
-for b in rng.permutation(sorted(M)):
+for b in rng.permutation(sorted(M))[:2 * many]:
     best = None
     for i in rng.permutation(M[b])[:2]:
         q = read_line(net, G[i], W); g = G[i]
