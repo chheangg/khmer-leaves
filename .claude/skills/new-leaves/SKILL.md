@@ -25,6 +25,8 @@ PY $K/check_photos.py    # black and white, cut off, little text
 Needs about 0.7 MB per photo and stops when the disk is under 2.8 GB free. Look at a few photos yourself: titles are sometimes wrong.
 
 ## 2. Read
+**Always read leaves with our own reader (`models/best.pt`)**, never with another OCR or by having an AI type out the leaf. AI only checks and corrects what our reader wrote.
+
 `zsh $K/read.sh 24` reads every photo not read yet into `data/femc_photos/best_read.jsonl`. Then, **only when no proofreading is under way** (corrections count letters in this file):
 `cp data/femc_photos/best_read.jsonl data/femc_photos/site_read.jsonl`
 

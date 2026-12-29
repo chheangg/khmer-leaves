@@ -13,3 +13,4 @@ Kept so that nobody has to try it twice, us included.
 - **Corrections by an AI, on short pieces.** Claude corrected 25 pieces without seeing the typed text. Three changes helped, five did harm. With whole leaves and stricter rules it did help: see [results.md](results.md).
 - **Teaching the word sense with the corrected leaves.** 6.73% against 6.72% on the 56 checking leaves; with catalogue titles 6.76%, with both 6.75%. The reader is unchanged.
 - **Printed books as the answer key.** On Pali leaves the reader's sure clusters differ from the book 12% of the time, but on the exam only 4.5% of them are wrong. Much of the difference is the scribe's spelling, not the reader.
+- **A second look at gaps.** The reader sometimes skips a letter that is plainly there (ប្ទា in ព្រះបាទ). Making it look harder wherever a gap holds ink gave 6.74% against 6.73% on the checking leaves: it invented as many letters as it found.

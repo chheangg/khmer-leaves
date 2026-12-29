@@ -32,7 +32,7 @@ function text() { const wide = Math.min($('text').clientWidth - 44, 940); $('tex
 const fits = () => { $('stage').style.position = $('stage').offsetHeight > innerHeight * .62 ? 'static' : '' };
 const turnAll = x => { turned = x; $('flip').textContent = x ? W.unflip : W.flip; $('text').querySelectorAll('.turn').forEach((b, i) => setTimeout(() => b.ariaPressed = x, still ? 0 : i * 45)) };
 // the other pages of the same manuscript: the photo only, straight from BDRC, one at a time
-let page = l?.of ? Math.max(1, Math.min(l.of, +params.get('p') || l.p)) : 0; const scan = p => `https://iiif.bdrc.io/bdr:I${l.no}::I${l.no}_${String(p).padStart(4, '0')}.jpg/full/1800,/0/default.jpg`;
+let page = l?.of ? Math.max(1, Math.min(l.of, +params.get('p') || l.p)) : 0; const scan = p => `https://iiif.bdrc.io/bdr:I${l.no}::I${l.no}_${String(p).padStart(4, '0')}.jpg/full/3000,/0/default.jpg`;
 function turnTo(n) { page = Math.max(1, Math.min(l.of, n)); history.replaceState(null, '', link('read.html', page === l.p ? {b: l.no} : {b: l.no, p: page})); whole() }
 function around() { const other = page && page !== l.p, P = $('photo'), im = P.firstChild; $('pager').hidden = !page; $('where').textContent = W.of(num(page), num(l.of)); $('prev').disabled = page < 2; $('next').disabled = page >= l.of; document.body.classList.toggle('photo-only', !!other); $('back').hidden = !other;
   const src = other ? scan(page) : l.img; if (im.getAttribute('src') !== src) { P.classList.add('wait'); im.removeAttribute('height'); im.onload = () => P.classList.remove('wait'); let again = 0; im.onerror = () => { if (again++ < 3) setTimeout(() => { if (im.getAttribute('src') === src) { im.removeAttribute('src'); im.src = src } }, 1200 * again) }; im.src = src; if (!other) im.height = l.h }

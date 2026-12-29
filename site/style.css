@@ -83,4 +83,6 @@ footer{line-height:2.3}footer a{padding-block:8px}#facts dd a{display:inline-blo
 @media(max-width:350px){.top,.top .go{font-size:13px;gap:10px}}
 @media(max-width:900px) and (max-height:700px){.annotate #stage{position:static}}
 @media(max-width:900px){.paper #name,.paper #name:not([lang]){font-size:26px;line-height:2}html:lang(en) .paper #name:not([lang]){font-size:26px;line-height:1.35}}
+/* BDRC's own photo has a black background: only what is lighter than the page shows */
+.photo-only #photo{background:var(--night)}#photo>img[src*="iiif.bdrc.io"]{mix-blend-mode:lighten}
 @media(prefers-reduced-motion:reduce){*,::before,::after{transition:none!important;animation:none!important}::view-transition-group(*),::view-transition-old(*),::view-transition-new(*){animation:none!important}}
