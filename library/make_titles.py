@@ -1,4 +1,4 @@
-"""python library/make_titles.py data/efeo/records.json site/titles.js   the catalogue of EFEO's Khmer manuscripts, one entry per manuscript
+"""python library/make_titles.py data/efeo/records.json library/efeo_titles.js   the catalogue of EFEO's Khmer manuscripts, one entry per manuscript
 Records: Ecole francaise d'Extreme-Orient on NAKALA (CC BY 4.0), read through api.datacite.org (prefix 10.34847, "manuscrit khmer")"""
 import html, json, os, re, sys
 from collections import Counter
@@ -24,8 +24,8 @@ P = [l.rstrip('\n').split('|') for l in open(os.path.join(os.path.dirname(os.pat
 title = lambda e: one(e['km'][0] if e['km'] else '~' + e['la'][0]); E = {k if k[0] == '~' else title(M[k]): v for k, v in P}
 for e in M.values():
     if title(e) in E: e['en'] = E[title(e)]
-for e in M.values():  # the photos of one manuscript, part by part: site/photos/0001.json
-    d = os.path.join(os.path.dirname(sys.argv[2]), 'photos'); os.makedirs(d, exist_ok=True); json.dump([PHOTOS[p[1]] for p in e['parts']], open(os.path.join(d, (e['no'] or e['parts'][0][1].split('.')[-1]) + '.json'), 'w'), separators=(',', ':'))
+for e in M.values():  # the photos of one manuscript, part by part: library/efeo_photos/0001.json
+    d = os.path.join(os.path.dirname(sys.argv[2]), 'efeo_photos'); os.makedirs(d, exist_ok=True); json.dump([PHOTOS[p[1]] for p in e['parts']], open(os.path.join(d, (e['no'] or e['parts'][0][1].split('.')[-1]) + '.json'), 'w'), separators=(',', ':'))
 L = sorted(M.values(), key=lambda e: (e['no'] == '', e['no']))
 open(sys.argv[2], 'w', encoding='utf8').write("// Titles: Ecole francaise d'Extreme-Orient (EFEO), Khmer manuscripts on NAKALA, CC BY 4.0. Made by library/make_titles.py\nconst TITLES = [\n" + ',\n'.join(json.dumps(e, ensure_ascii=False, separators=(',', ':')) for e in L) + '\n];\n')
 print(len(R), 'records,', len(L), 'manuscripts,', sum(p[2] for e in L for p in e['parts']), 'files; no Khmer title:', sum(not e['km'] for e in L), '; no number:', len(odd), odd[:4]); print(Counter(str(e['kind']) for e in L)); print(Counter(e['year'] for e in L).most_common(12)); print(Counter(len(e['km']) for e in L)); print([e for e in L if len(e['km']) > 3][:2]); print('with an English name:', sum('en' in e for e in L))

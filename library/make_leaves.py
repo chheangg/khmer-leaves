@@ -83,10 +83,13 @@ def pages(folder, no, photo):
 
 
 def others(site, no):
-    """r: the other pages that have text, from make_pages.py, as [first, last, first, last, ...]"""
-    n = sorted(int(f.stem) for f in (site / 'text' / no).glob('*.json')); r = []
-    for p in n: r[-1:] = [p] if r and r[-1] == p - 1 else [*r[-1:], p, p]
-    return {'r': r} if r else {}
+    """r: the other pages that have text, from make_pages.py, as [first, last, first, last, ...]. t: those with English, the same way"""
+    out = {}
+    for key, at in (('r', no), ('t', 'en/' + no)):
+        r = []
+        for p in sorted(int(f.stem) for f in (site / 'text' / at).glob('*.json')): r[-1:] = [p] if r and r[-1] == p - 1 else [*r[-1:], p, p]
+        if r: out[key] = r
+    return out
 
 
 def record(folder, no):
