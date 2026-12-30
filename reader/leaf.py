@@ -31,7 +31,7 @@ def whole(L, R):
 def cut_lines(eyes, g, z=1):
     """Every line of a photo, cut out and straightened: (strip, middle line x and y, where the strip starts, scale)"""
     net, classes, dev = eyes
-    at = lambda k: detect(net, flatten(resize(g, k)), classes, dev)
+    seen = {}; at = lambda k: seen[k] if k in seen else seen.setdefault(k, detect(net, flatten(resize(g, k)), classes, dev))
     k = max((s / g.shape[0] for s in (140, 190, 250, 330, 430) if g.shape[1] * s / g.shape[0] < 9000), key=lambda k: sum(o[0] for o in at(k) if o[0] > .4))
     for _ in range(2):
         big = [o[5] - o[3] for o in at(k) if o[0] > .4 and len(o[1]) == 1 and 'ក' <= o[1] <= 'អ']
