@@ -10,6 +10,14 @@
 - Look up the joints of a sentence too (who does what to whom, which small word goes with a verb), not only nouns.
 - Some articles are machine translations about foreign films and games. Trust articles about Cambodia, Buddhism and Khmer tales.
 
+## Every description starts from Khmer Wikipedia (the owner's rule)
+A description must not be bare. Before writing one, find what Khmer Wikipedia says about its subject: `khwiki.py --find "ពាក្យ"`, then `khwiki.py --read "title"`. The spelling in the title may differ, so try several.
+- **There is an article on the work or festival:** explain the subject the way it does (what it is, when and why people do it, what they believe, what the hard words mean), paraphrased in the article's own natural manner.
+- **There is none:** use articles on what the book is about: the people in it (ព្រះឥន្ទ, យក្ស, ប្រេត), the kind of book (ជាតក, ព្រះវិន័យ, អភិធម្ម), the ceremony, the place. Then tell the book from its own pages.
+- **Paraphrase:** take the facts, the order and the turns of phrase people use. Never copy a whole sentence; more than about eight words in a row the same is copying.
+- **Judge the article:** some are machine translations, jokes or badly spelled (the one on នាងកាកី opens with nonsense). Take a fact only if it is sensible and fits the leaf; where the two differ, the leaf decides what this copy says. Keep usual modern spelling.
+- Model: `site/about/1FEMC037360.json`.
+
 ## How to write
 1. **Compose in Khmer.** Close the English, think what a Khmer reader wants to know, and write that. The two languages need not match line by line.
 2. Short sentences, one idea each. End with « ។» after a space, as the site does.
