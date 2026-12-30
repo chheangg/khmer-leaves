@@ -20,6 +20,7 @@ MISSED = {'1FEMC036897'}  # the reader did not see a whole line of these
 FIRST = {'1FEMC031159': 'The first awakening, a life of the Buddha', '1FEMC030209': 'Sutra on Nirvana', '1FEMC033688': 'Sutra on Blessings', '1FEMC034320': 'Lady Subhadra',
          '1FEMC031791': 'Monks’ rules: the time of probation', '1FEMC030525': 'Chbab Trineti, a code of conduct', '1FEMC034004': 'King Milinda', '1FEMC033371': 'Mongkol Vivat, on the Buddhas still to come',
          '1FEMC030841': 'Phuong Malai', '1FEMC032739': 'Prince Temiya', '1FEMC032107': 'Kassapa, Moggallana and Cunda'}
+LATER = {'1FEMC035693'}  # more recent than most
 NAMED = {'1FEMC033202': 'Care for a dying person'}  # an English title for others, given after reading the whole book
 
 
@@ -137,7 +138,7 @@ if __name__ == '__main__':
         rows[no]['lines'] = [l for l in rows[no]['lines'] if l]
         t = lay_out(rows[no], at); (site / 'text' / f'{no}.json').write_text(json.dumps(t, ensure_ascii=False, separators=(',', ':')))
         # c: letters changed when it was compared with the photo. e: there is an English translation, site/text/en/<no>.json. x: what is wrong with this leaf. z: the reading is poor, so the page shows it only when asked
-        o = {'no': no, 'title': km, 'la': la, 'en': FIRST.get(no) or NAMED.get(no, ''), 'w': at['w'], 'h': at['h'], 'n': sum(map(len, t['lines'])), 'u': sum(g[0] < SURE * 100 for l in t['guess'] for g in l), **pages(meta, no, rows[no]['photo']), **({'c': len(fixes[no])} if no in fixes else {}), **({'e': 1} if Path(site, 'text/en', no + '.json').exists() else {}), **others(site, no, pages(meta, no, rows[no]['photo']).get('p')), **({'x': bad} if bad else {}), **({'z': 1} if poor else {})}
+        o = {'no': no, 'title': km, 'la': la, 'en': FIRST.get(no) or NAMED.get(no, ''), 'w': at['w'], 'h': at['h'], 'n': sum(map(len, t['lines'])), 'u': sum(g[0] < SURE * 100 for l in t['guess'] for g in l), **pages(meta, no, rows[no]['photo']), **({'c': len(fixes[no])} if no in fixes else {}), **({'e': 1} if Path(site, 'text/en', no + '.json').exists() else {}), **others(site, no, pages(meta, no, rows[no]['photo']).get('p')), **({'late': 1} if no in LATER else {}), **({'x': bad} if bad else {}), **({'z': 1} if poor else {})}
         shelf[2 if poor else 1 if bad else 0].append((o, ['|'.join(c['t'] for c in l) for l in t['lines']]))
     out, inside = [o for s in shelf for o, _ in s], [t for s in shelf[:2] for _, t in s]  # good leaves, then torn ones, then the poorly read, which the search inside leaves does not use
     done.write_text(json.dumps(old))
