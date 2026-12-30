@@ -31,10 +31,12 @@ const arrive = (e, i = 0) => { e.classList.add('come'); e.style.setProperty('--i
 // visits, counted by GoatCounter without cookies; nothing is loaded or shown while COUNTER is empty
 const COUNTER = 'chheangg';
 if (COUNTER && location.hostname.endsWith('github.io')) { const s = document.createElement('script'); s.async = true; s.dataset.goatcounter = `https://${COUNTER}.goatcounter.com/count`; s.src = 'https://gc.zgo.at/count.js'; document.head.append(s) }
+// the Khmer letters come before the Khmer page does: text laid out in a stand-in font is laid out wrong. Nobody waits longer than a second and a half
+const letters = Promise.all(['20px Moulpali', '16px "Kantumruy Pro"', '500 16px "Kantumruy Pro"', '20px "Noto Serif Khmer"'].map(f => document.fonts.load(f, 'ក').catch(() => { }))), soon = Promise.race([letters, new Promise(r => setTimeout(r, 1500))]);
 function start(draw) {
   const say = () => { W = WORDS[lang]; document.documentElement.lang = lang; document.documentElement.translate = false; document.querySelectorAll('[data-t]').forEach(e => e.textContent = W[e.dataset.t]); document.querySelectorAll('[data-a]').forEach(e => e.ariaLabel = W[e.dataset.a]);
     if ($('q')) $('q').ariaLabel = $('q').placeholder = W.search; const b = $('lang'); b.textContent = lang === 'km' ? 'English' : 'ខ្មែរ'; b.lang = lang === 'km' ? 'en' : 'km'; draw() };
   // on a phone the search box waits behind its button
   const bar = document.querySelector('.bar'); if (bar) { bar.querySelector('#find button').addEventListener('click', e => { if (!$('q').offsetWidth) { e.preventDefault(); bar.classList.add('open'); $('q').focus() } }); $('q').addEventListener('keydown', e => { if (e.key === 'Escape') bar.classList.remove('open') }) }
   document.querySelectorAll('.go a').forEach(a => { if (a.pathname === location.pathname) a.setAttribute('aria-current', 'page') });
-  $('lang').onclick = () => { lang = lang === 'km' ? 'en' : 'km'; try { localStorage.lang = lang } catch { } document.startViewTransition && !still ? document.startViewTransition(say) : say() }; say() }
+  $('lang').onclick = async () => { await soon; lang = lang === 'km' ? 'en' : 'km'; try { localStorage.lang = lang } catch { } document.startViewTransition && !still ? document.startViewTransition(say) : say() }; say() }
