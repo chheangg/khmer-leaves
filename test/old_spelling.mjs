@@ -6,4 +6,11 @@ const S = new Leaves([leaf('ព្រះ', 'ស្ដេ', 'ច', 'ហ្យើ'
 const first = q => S.search(q).filter(h => !h.mistakes).map(h => h.leaf).sort();
 assert.deepEqual(first('ហើយ'), [0, 3]); assert.deepEqual(first('ហ្យើ'), [0, 3]);
 assert.deepEqual(first('អំពី'), [1]); assert.deepEqual(first('មួយ'), [2]);
-assert.deepEqual(S.search('ហើយ').find(h => h.leaf === 0).at, [[0, 3]]); console.log('ok');
+assert.deepEqual(S.search('ហើយ').find(h => h.leaf === 0).at, [[0, 3]]); 
+// a vowel typed before its foot is the same word; ស្យ្រី and ថ្ង្យៃ are ស្រី and ថ្ងៃ
+assert.equal(tidy('ត្រៃ្យភូម'), 'ត្រ្យៃភូម'); assert.equal(tidy('ម៉្យៃ'), 'ម៉្យៃ'); assert.deepEqual(first('ហើ្យ'), [0, 3]);
+const T = names => new Titles(names.map(k => ({km: [k], la: []}))), found = (names, q) => T(names).search(q).filter(h => h.same).map(h => names[h.at]);
+assert.deepEqual(found(['ត្រៃ្យភូម', 'ច្បាប់ស្យ្រី'], 'ត្រៃភូម'), ['ត្រៃ្យភូម']); assert.deepEqual(found(['ត្រៃ្យភូម', 'ច្បាប់ស្យ្រី'], 'ស្រី'), ['ច្បាប់ស្យ្រី']);
+// a foot is found only when the search has one, and titles that begin with the search come first, plain letters before letters with a foot
+assert.deepEqual(found(['ព្រះ', 'រាម', 'តិមេរ'], 'រ'), ['រាម', 'តិមេរ']); assert.deepEqual(found(['ព្រះ', 'រាម'], 'ព្រ'), ['ព្រះ']);
+assert.deepEqual(found(['ទសជាតក', 'ក្អែក', 'កថាវត្ថុ'], 'ក'), ['កថាវត្ថុ', 'ក្អែក', 'ទសជាតក']); console.log('ok');
