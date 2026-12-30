@@ -7,7 +7,7 @@ A page with little writing, or that the reader is too unsure of, is left out and
 import json, re, statistics, sys
 from pathlib import Path
 from PIL import Image
-from make_leaves import corrected, lay_out, pages
+from make_leaves import corrected, lay_out, pages, reread
 read, books, site = map(Path, sys.argv[1:]); WIDE = 3000; kept = out = 0
 rows = {r['photo']: r for f in sorted(read.parent.glob('read*.jsonl')) for l in f.open() if l.endswith('\n') for r in [json.loads(l)]}  # every read*.jsonl beside it; a line still being written is left for next time
 whole = {d.name for d in books.iterdir() if d.is_dir() and (n := pages('data/bdmeta', d.name, f'{d.name}-0001.jpg').get('of')) and all(f'{d.name}-{p:04d}.jpg' in rows for p in range(1, n + 1))}
@@ -33,9 +33,9 @@ for r in rows.values():
         continue
     if not (books / no / r['photo']).exists(): kept += to.exists(); continue  # photo deleted to save room; its text was written before
     im = Image.open(books / no / r['photo']); k = WIDE / im.width
-    r['lines'] = [l for l in r['lines'] if len(l) > 2]; all_ = [c for l in r['lines'] for c in l]
+    r['lines'] = [l for l in r['lines'] if len(l) > 2]; r['lines'], again = reread(r['lines'], no, int(p)); all_ = [c for l in r['lines'] for c in l]
     if len(r['lines']) < 2 or len(all_) < 40 or statistics.mean(c['sure'] for c in all_) < .75: to.unlink(missing_ok=True); out += 1; continue
     t = lay_out(r, dict(k=k, x0=0, y0=0, w=WIDE)); fix = FIXES.get(f'{no}-{int(p)}', [])
     if fix: t['lines'] = corrected(t, fix, r['photo'])['lines']; t['cut'] = [[c + sum(not was and j == n and i <= c for j, i, was, *_ in fix) for c in cut] for n, cut in enumerate(t['cut'])]
-    write(to, t, round(im.height * k)); kept += 1
+    write(to, t, round(im.height * k), **({'c': again} if again else {})); kept += 1
 print(len(whole), 'whole books,', kept, 'pages with text,', out, 'left as photos')

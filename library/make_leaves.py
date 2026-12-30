@@ -3,7 +3,7 @@ python library/make_leaves.py <reader's output .jsonl> <folder of BDRC records .
 Can be run again: a leaf already cut out is not cut again. Only whole leaves in colour, open to all in BDRC's record, are used.
 Photos: Buddhist Digital Resource Center with FEMC and Cambodia's Ministry of Culture and Fine Arts. Their policy puts
 scanned manuscripts in the public domain (https://www.bdrc.io/access-policies/)."""
-import json, re, shutil, statistics, sys
+import difflib, json, re, shutil, statistics, sys
 from concurrent.futures import ProcessPoolExecutor
 from pathlib import Path
 import numpy as np
@@ -79,6 +79,27 @@ def corrected(row, fixes, no):
     return row
 
 
+def reread(lines, no, p):
+    """A book our reader read badly, its lines corrected from the photo by AI: library/reread/<no>.json, {page: [line, ...]}, "" where there is no writing.
+    Letters that were right keep their place; the others share the room between their neighbours. Gives the lines and how many letters were changed."""
+    f = Path(__file__).parent / 'reread' / f'{no}.json'; new = json.loads(f.read_text()).get(str(p)) if f.exists() else None
+    if not new: return lines, 0
+    if len(new) != len(lines): raise SystemExit(f'{no} page {p}: {len(new)} corrected lines for {len(lines)}')
+    out, n = [], 0
+    for old, t in zip(lines, new):
+        if not t: continue
+        c = re.findall(r'[ក-ឳ](?:[៉៊]?្[ក-ឳ])*[ា-៑៓]*|\S', t); s = []
+        for op, a, b, i, j in difflib.SequenceMatcher(None, [x['t'] for x in old], c, autojunk=False).get_opcodes():
+            if op == 'equal': s += [{**x, 'sure': 1, 'or': ''} for x in old[a:b]]; continue
+            n += max(b - a, j - i)
+            if i == j: continue
+            x0 = old[a]['box'][0] if a < b else old[a - 1]['box'][2] if a else old[0]['box'][0]; x1 = old[b - 1]['box'][2] if a < b else old[a]['box'][0] if a < len(old) else old[-1]['box'][2]
+            x1 = max(x1, x0 + j - i); near = old[a:b] or old[max(0, a - 1):a + 1]; y0, y1 = min(x['box'][1] for x in near), max(x['box'][3] for x in near); w = (x1 - x0) / (j - i)
+            s += [{'t': c[k], 'sure': 1, 'or': '', 'box': [round(x0 + (k - i) * w), y0, round(x0 + (k - i + 1) * w), y1]} for k in range(i, j)]
+        out.append(s)
+    return out, n
+
+
 def pages(folder, no, photo):
     """Which page of the manuscript this is, and how many there are."""
     n = [int(m[1]) for f in Path(folder).glob(f'*{no}.ttl') if (m := re.search(r'volumePagesTotal\s+(\d+)', f.read_text()))]; p = re.fullmatch(no + r'-(\d{4})\.jpg', photo)
@@ -121,6 +142,10 @@ if __name__ == '__main__':
         for f in (site / 'leaves' / f'{no}.webp', site / 'leaves' / f'{no}-s.webp', site / 'text' / f'{no}.json', site / 'text/en' / f'{no}.json'): f.unlink(missing_ok=True)
         for d in (site / 'text' / no, site / 'text/en' / no): shutil.rmtree(d, ignore_errors=True)
     fixes = json.loads((Path(__file__).parent / 'corrections.json').read_text()); rows = {no: corrected(r, fixes.get(no, []), no) for no, r in rows.items()}
+    again = {}
+    for no in rows:  # books corrected from the photo by AI start from the reading of the whole book, as make_pages.py does
+        if not (Path(__file__).parent / 'reread' / f'{no}.json').exists(): continue
+        r = next(r for f in sorted((read.parent / 'books').glob('read*.jsonl')) for l in f.open() if rows[no]['photo'] in l and l.endswith('\n') for r in [json.loads(l)]); lines, again[no] = reread([l for l in r['lines'] if len(l) > 2], no, int(r['photo'][-8:-4])); rows[no] = {**r, 'lines': lines}
     where = {no: next(f / r['photo'] for f in folders if (f / r['photo']).exists()) for no, r in rows.items()}
     for d in ('leaves', 'text'): (site / d).mkdir(exist_ok=True)
     with ProcessPoolExecutor(2) as pool:
@@ -138,7 +163,7 @@ if __name__ == '__main__':
         rows[no]['lines'] = [l for l in rows[no]['lines'] if l]
         t = lay_out(rows[no], at); (site / 'text' / f'{no}.json').write_text(json.dumps(t, ensure_ascii=False, separators=(',', ':')))
         # c: letters changed when it was compared with the photo. e: there is an English translation, site/text/en/<no>.json. x: what is wrong with this leaf. z: the reading is poor, so the page shows it only when asked
-        o = {'no': no, 'title': km, 'la': la, 'en': FIRST.get(no) or NAMED.get(no, ''), 'w': at['w'], 'h': at['h'], 'n': sum(map(len, t['lines'])), 'u': sum(g[0] < SURE * 100 for l in t['guess'] for g in l), **pages(meta, no, rows[no]['photo']), **({'c': len(fixes[no])} if no in fixes else {}), **({'e': 1} if Path(site, 'text/en', no + '.json').exists() else {}), **others(site, no, pages(meta, no, rows[no]['photo']).get('p')), **({'late': 1} if no in LATER else {}), **({'x': bad} if bad else {}), **({'z': 1} if poor else {})}
+        o = {'no': no, 'title': km, 'la': la, 'en': FIRST.get(no) or NAMED.get(no, ''), 'w': at['w'], 'h': at['h'], 'n': sum(map(len, t['lines'])), 'u': sum(g[0] < SURE * 100 for l in t['guess'] for g in l), **pages(meta, no, rows[no]['photo']), **({'c': len(fixes[no])} if no in fixes else {'c': again[no]} if again.get(no) else {}), **({'e': 1} if Path(site, 'text/en', no + '.json').exists() else {}), **others(site, no, pages(meta, no, rows[no]['photo']).get('p')), **({'late': 1} if no in LATER else {}), **({'x': bad} if bad else {}), **({'z': 1} if poor else {})}
         shelf[2 if poor else 1 if bad else 0].append((o, ['|'.join(c['t'] for c in l) for l in t['lines']]))
     out, inside = [o for s in shelf for o, _ in s], [t for s in shelf[:2] for _, t in s]  # good leaves, then torn ones, then the poorly read, which the search inside leaves does not use
     done.write_text(json.dumps(old))
