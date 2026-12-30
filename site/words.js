@@ -1,6 +1,6 @@
 // Everything the pages say. The Khmer follows Khmer Wikipedia's wording and way of writing (CC BY-SA 4.0): see docs/design.md
 const WORDS = {
-en: {picks_name: "Read these first", pick_prev: "Previous book", pick_next: "Next book", byai: "AI wrote this summary from the English of the book.",
+en: {aboutbook: "Read more about this book", cropped: "Photo, cropped and recoloured:", picks_name: "Read these first", pick_prev: "Previous book", pick_next: "Next book", byai: "AI wrote this summary from the English of the book.",
   picks: {
     '1FEMC037360': ["The ghosts of Pchum Ben", "អានិសង្សបិណ្ឌ", "In the month of Pchum Ben the dead come home hungry. Some weep on the roof, some at the door, some under the trees. Some shade their eyes with a hand and look on from afar."],
     '1FEMC035693': ["Neang Kakey", "នាងកាកី", "She is the wife of King Brahmadatta, and the king of the garudas steals her. Later she drifts alone on a raft. She looks ahead, and there is only water and sky."],
@@ -65,7 +65,7 @@ en: {picks_name: "Read these first", pick_prev: "Previous book", pick_next: "Nex
   c_made: "Text read by machine. English titles and texts are translated by AI, not checked:",
   part: n => `Bundle ${n}`, of: (a, b) => `${a} of ${b}`, line: n => `line ${n}`, found: (a, b, n) => `${a} – ${b} of ${n}`,
   groups: {"buddhism": "Buddhism", "literature": "Literature", "learning": "Learning", "manuals": "Manuals"}},
-km: {picks_name: "គួរអានមុនគេ", pick_prev: "សាស្ត្រាមុន", pick_next: "សាស្ត្រាបន្ទាប់", byai: "AI សង្ខេបពីអត្ថបទក្នុងសាស្ត្រានេះ ។",
+km: {aboutbook: "អានបន្ថែមអំពីសាស្ត្រានេះ", cropped: "រូបថត (កាត់យកមួយផ្នែក និងប្ដូរពណ៌)៖", picks_name: "គួរអានមុនគេ", pick_prev: "សាស្ត្រាមុន", pick_next: "សាស្ត្រាបន្ទាប់", byai: "AI សង្ខេបពីអត្ថបទក្នុងសាស្ត្រានេះ ។",
   picks: {
     '1FEMC037360': ["អានិសង្សបិណ្ឌ", "", "ដល់រដូវភ្ជុំបិណ្ឌ ប្រេតជាញាតិនាំគ្នាមកផ្ទះវិញ ។ ខ្លះយំនៅលើដំបូលផ្ទះ ខ្លះយំនៅមាត់ទ្វារ ខ្លះទៀតបាំងដៃមើលពីចម្ងាយ ។"],
     '1FEMC035693': ["នាងកាកី", "", "នាងកាកីជាមហេសីព្រះបាទព្រហ្មទត្ត ។ ស្ដេចគ្រុឌលួចយកនាងទៅ ។ ក្រោយមក នាងអណ្ដែតលើក្បូនតែម្នាក់ឯង មើលទៅមុខ ឃើញតែទឹក ឃើញតែមេឃ ។"],

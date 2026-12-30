@@ -9,16 +9,51 @@ if (still) open(1); else { Promise.all([...fan.children].map(i => i.decode().cat
   document.querySelector('.hero').onpointermove = e => { if (e.pointerType === 'mouse') open(.8 + .4 * e.clientX / innerWidth) };
   if (matchMedia('(hover: hover)').matches) addEventListener('scroll', () => { if (scrollY < innerHeight) open(Math.max(.15, 1 - scrollY / 700)) }, {passive: true}) }
 // four books to begin with: each is three of its own leaves, which slide past as the row is turned
+// who stands behind the leaves on the home page: [where the picture is from, who took it, what it shows]. All from Wikimedia Commons; cut out or cropped
+const WHO = {
+ "1FEMC037360": [
+  "https://commons.wikimedia.org/wiki/File:Angkor_Wat_-_071_Heaven_and_Hell_(8580575871).jpg",
+  "Photo Dharma, CC BY 2.0",
+  {
+   "en": "The underworld, carved at Angkor Wat",
+   "km": "ឋាននរក រូបចម្លាក់នៅប្រាសាទអង្គរវត្ត"
+  }
+ ],
+ "1FEMC035693": [
+  "https://commons.wikimedia.org/wiki/File:Garuda_(Koh_Ker_style).jpg",
+  "AKS.9955, CC BY-SA 4.0",
+  {
+   "en": "A garuda carved in the 10th century, National Museum of Cambodia",
+   "km": "រូបចម្លាក់គ្រុឌ សតវត្សទី ១០ នៅសារមន្ទីរជាតិកម្ពុជា"
+  }
+ ],
+ "1FEMC030841": [
+  "https://commons.wikimedia.org/wiki/File:Un_groupe_de_danseuses_-_A36050.jpg",
+  "Léon Busy, CC0",
+  {
+   "en": "Dancers at Angkor Wat in 1921, one of them as a giant",
+   "km": "អ្នករាំនៅប្រាសាទអង្គរវត្ត ឆ្នាំ ១៩២១ ម្នាក់ដើរតួជាយក្ស"
+  }
+ ],
+ "1FEMC033202": [
+  "https://commons.wikimedia.org/wiki/File:Angkor_Wat-Sued-Galerie-Weltgericht-18-2007-gje.jpg",
+  "Gerd Eichmann, CC BY-SA 4.0",
+  {
+   "en": "Yama, judge of the dead, carved at Angkor Wat",
+   "km": "យមរាជ រូបចម្លាក់នៅប្រាសាទអង្គរវត្ត"
+  }
+ ]
+};
 const reel = $('reel'), PICKED = Object.keys(WORDS.km.picks); let at = 0;
-reel.append(...PICKED.map((no, i) => { const li = el('li'), pile = el('a', 'pile'), t = el('div', 'tell'); pile.tabIndex = -1; pile.ariaHidden = true; pile.append(...[2, 1, 0].map(n => { const im = el('img'); im.src = `picks/${no}-${n}.webp`; im.alt = ''; im.loading = i ? 'lazy' : 'eager'; im.style.setProperty('--n', n); return im }));
-  t.append(el('h3'), el('p'), el('a', 'open')); li.append(pile, t); return li }));
+reel.append(...PICKED.map((no, i) => { const li = el('li'), who = el('img', {'1FEMC035693': 'who', '1FEMC030841': 'who scene far'}[no] || 'who scene'), pile = el('a', 'pile'), t = el('div', 'tell'); pile.tabIndex = -1; pile.ariaHidden = true; pile.append(...[2, 1, 0].map(n => { const im = el('img'); im.src = `picks/${no}-${n}.webp`; im.alt = ''; im.loading = i ? 'lazy' : 'eager'; im.style.setProperty('--n', n); return im }));
+  t.append(el('h3'), el('p'), el('a', 'open'), el('a', 'more'), el('a', 'from')); who.src = `picks/${no}-who.webp`; who.alt = ''; who.loading = i ? 'lazy' : 'eager'; li.append(who, pile, t); return li }));
 const wide = () => reel.children[1].offsetLeft - reel.children[0].offsetLeft, turnPick = n => reel.scrollTo({left: Math.max(0, Math.min(PICKED.length - 1, n)) * wide(), behavior: still ? 'auto' : 'smooth'});
 const mark = () => { const x = reel.scrollLeft / wide(); at = Math.round(x); if (!still) [...reel.children].forEach((li, i) => { li.style.setProperty('--off', (i - x).toFixed(3)); li.style.setProperty('--see', Math.max(0, Math.min(1, (1 + i - x) * 4)).toFixed(2)) }); [...$('index').children].forEach((li, i) => li.firstChild.setAttribute('aria-current', i === at)); [...reel.children].forEach((li, i) => li.inert = i !== at); $('which').textContent = `${num(at + 1)} / ${num(PICKED.length)}`; $('back1').disabled = !at; $('next1').disabled = at === PICKED.length - 1 };
 reel.addEventListener('scroll', () => requestAnimationFrame(mark), {passive: true}); addEventListener('resize', mark); $('back1').onclick = () => turnPick(at - 1); $('next1').onclick = () => turnPick(at + 1);
 reel.onkeydown = e => { const d = {ArrowRight: 1, ArrowLeft: -1}[e.key]; if (d) { e.preventDefault(); turnPick(at + d) } };
 let visits = 0;
 start(() => {
-  PICKED.forEach((no, i) => { const [name, more, words] = W.picks[no], li = reel.children[i], [pile, t] = li.children, to = link('read.html', {b: no}); pile.href = to; const h = t.children[0]; h.replaceChildren(name); h.lang = lang; if (more) h.append(el('span', '', more)); t.children[1].textContent = words.replaceAll(' ។', '\u00a0។'); t.children[2].textContent = W.begin; t.children[2].href = to });
+  PICKED.forEach((no, i) => { const [name, more, words] = W.picks[no], li = reel.children[i], [, pile, t] = li.children, to = link('read.html', {b: no}); pile.href = to; const h = t.children[0]; h.replaceChildren(name); h.lang = lang; if (more) h.append(el('span', '', more)); t.children[1].textContent = words.replaceAll(' ។', '\u00a0។'); t.children[2].textContent = W.begin; const l = LEAVES.find(l => l.no === no); t.children[2].href = link('read.html', {b: no, p: Math.min(l.p, l.r?.[0] ?? l.p)}); t.children[3].href = to; t.children[3].textContent = W.aboutbook; const [src, by, shows] = WHO[no], f = t.children[4]; f.href = src; f.textContent = `${shows[lang]}${lang === 'km' ? '\u00a0។' : '.'} ${W.cropped} ${by}` });
   $('index').replaceChildren(...PICKED.map((no, i) => { const li = el('li'), b = el('button', '', W.picks[no][0]); b.type = 'button'; b.onclick = () => turnPick(i); li.append(b); return li })); mark();
   $('wall').replaceChildren(...LEAVES.slice(0, 11).map((l, i) => { const li = el('li'), a = el('a'), im = el('img'), b = el('b', '', l.title); a.href = link('read.html', {b: l.no}); im.src = i ? l.small : l.img; im.alt = ''; im.width = l.w; im.height = l.h; im.loading = i < 3 ? 'eager' : 'lazy'; b.lang = 'km';
     a.append(im, b, el('span', '', lang === 'en' ? l.en || l.la : l.la)); a.onclick = () => { im.style.viewTransitionName = 'leaf' }; li.append(a); return arrive(li, i % 2) }));
