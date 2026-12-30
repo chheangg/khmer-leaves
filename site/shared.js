@@ -8,8 +8,8 @@ const kinds = new Map(SHELF.filter(k => k[3]).map(([k, en, km, n]) => [k, {en, k
 // each publish gives its files a new address (see pages.yml), so a browser never mixes an old file with a new one
 const V = new URL(document.currentScript.src).search;
 // how many pages of a manuscript have text
-const pagesRead = l => l.z ? 0 : (l.r || []).reduce((n, x, i) => n + (i % 2 ? x + 1 : -x), 0) + (l.r?.some((a, i) => i % 2 === 0 && l.p >= a && l.p <= l.r[i + 1]) ? 0 : 1);
-const pagesEnglish = l => !l.e ? 0 : l.t ? l.t.reduce((n, x, i) => n + (i % 2 ? x + 1 : -x), 0) : 1;
+const pagesRead = l => (l.r || []).reduce((n, x, i) => n + (i % 2 ? x + 1 : -x), 0) + (l.r?.some((a, i) => i % 2 === 0 && l.p >= a && l.p <= l.r[i + 1]) || l.z ? 0 : 1);
+const pagesEnglish = l => l.t ? l.t.reduce((n, x, i) => n + (i % 2 ? x + 1 : -x), 0) : l.e ? 1 : 0;
 // what a manuscript is: its own overview where we know the work, else what its subject is. [name, words, page to read more]
 const whatIs = (work, kind) => { const w = work && works.all[work - 1]; return [w ? w[0] : '', w && (lang === 'en' ? w[1] : w[2]) || about(kind), w ? lang === 'en' ? w[3] && 'https://en.wikipedia.org/wiki/' + encodeURIComponent(w[3].replaceAll(' ', '_')) : w[4] && 'https://km.wikipedia.org/wiki/' + encodeURIComponent(w[4].replaceAll(' ', '_')) : ''] };
 const kindName = k => k === '*' ? W.all : kinds.get(k)[lang], about = k => ABOUT[k]?.[lang] || '';
