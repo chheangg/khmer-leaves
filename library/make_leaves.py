@@ -3,7 +3,7 @@ python library/make_leaves.py <reader's output .jsonl> <folder of BDRC records .
 Can be run again: a leaf already cut out is not cut again. Only whole leaves in colour, open to all in BDRC's record, are used.
 Photos: Buddhist Digital Resource Center with FEMC and Cambodia's Ministry of Culture and Fine Arts. Their policy puts
 scanned manuscripts in the public domain (https://www.bdrc.io/access-policies/)."""
-import json, re, statistics, sys
+import json, re, shutil, statistics, sys
 from concurrent.futures import ProcessPoolExecutor
 from pathlib import Path
 import numpy as np
@@ -42,27 +42,13 @@ def cut_out(photo, site, no):
     return dict(k=k, x0=x0, y0=y0, w=im.width, h=im.height, bite=round(bite, 3), end=round(float(end), 3), touches=x0 == 0 or x1 == WIDE)
 
 
-def typed(no):
-    """A paper book, read by AI and not by our reader, which knows only palm leaves: library/paper/<no>.json. Its lines, each letter given an equal share of the width."""
-    f = Path(__file__).parent / 'paper' / f'{no}.json'; d = json.loads(f.read_text()) if f.exists() else None
-    if not d: return None
-    rows = {}
-    for p, a in d['pages'].items():
-        lines = []
-        for t, x0, y0, x1, y1 in a['lines']:
-            c = re.findall(r'[ក-ឳ](?:[៉៊]?្[ក-ឳ])*[ា-៑៓]*|\S| ', re.sub(r'\s+', ' ', t)); k = (x1 - x0) / len(c)
-            lines.append([{'t': g, 'sure': 1, 'or': '', 'box': [x0 + i * k, y0, x0 + (i + 1) * k, y1]} for i, g in enumerate(c) if g != ' '])
-        rows[int(p)] = {'photo': f'{no}-{int(p):04d}.jpg', 'w': a['w'], 'h': a['h'], 'lines': lines}
-    return dict(by=d['by'], rows=rows)
-
-
-def lay_out(row, at, numbered=True):
+def lay_out(row, at):
     """Letters placed on the cut-out leaf; pieces short enough to be shown large, cut at the widest gaps."""
     k, x0, y0, W = at['k'], at['x0'], at['y0'], at['w']; lines, cuts, guess = [], [], []
     for line in row['lines']:
         s = [{'t': c['t'], 'box': [round(c['box'][0] * k - x0), round(c['box'][1] * k - y0), round(c['box'][2] * k - x0), round(c['box'][3] * k - y0)], 'g': [round(c['sure'] * 100), c.get('or', '')]} for c in line]
         wide = statistics.median(c['box'][2] - c['box'][0] for c in s); gap = [0] + [b['box'][0] - a['box'][2] for a, b in zip(s, s[1:])]
-        for n in (1, 2) if numbered else ():  # one or two letters alone in the left margin are the leaf's own number
+        for n in (1, 2):  # one or two letters alone in the left margin are the leaf's own number
             if len(s) > n + 5 and gap[n] > wide and s[n - 1]['box'][2] < W * .075: s, gap = s[n:], [0] + gap[n + 1:]; break
         for c, g in zip(s, gap):
             if g > wide * .8: c['gap'] = 1
@@ -129,9 +115,11 @@ if __name__ == '__main__':
     read, meta, site, *folders = map(Path, sys.argv[1:]); done = read.parent / 'cut.json'; old = json.loads(done.read_text()) if done.exists() else {}
     rows = {}
     for r in map(json.loads, read.open()): rows[r['photo'].split('-')[0]] = r
+    for no in json.loads((Path(__file__).parent / 'not_leaves.json').read_text()):  # paper books (ក្រាំង): the site is only for palm leaves
+        rows.pop(no, 0)
+        for f in (site / 'leaves' / f'{no}.webp', site / 'leaves' / f'{no}-s.webp', site / 'text' / f'{no}.json', site / 'text/en' / f'{no}.json'): f.unlink(missing_ok=True)
+        for d in (site / 'text' / no, site / 'text/en' / no): shutil.rmtree(d, ignore_errors=True)
     fixes = json.loads((Path(__file__).parent / 'corrections.json').read_text()); rows = {no: corrected(r, fixes.get(no, []), no) for no, r in rows.items()}
-    paper = {no: t for no in rows if (t := typed(no))}
-    for no, t in paper.items(): rows[no] = {**t['rows'][int(rows[no]['photo'][-8:-4])]}
     where = {no: next(f / r['photo'] for f in folders if (f / r['photo']).exists()) for no, r in rows.items()}
     for d in ('leaves', 'text'): (site / d).mkdir(exist_ok=True)
     with ProcessPoolExecutor(2) as pool:
@@ -139,17 +127,17 @@ if __name__ == '__main__':
     done.write_text(json.dumps(old)); shelf, left = ([], [], []), {}
     for no in [*(n for n in FIRST if n in rows), *sorted(n for n in rows if n not in FIRST)]:
         at = old[no]; km, la, is_open = record(meta, no); all_ = [c for l in rows[no]['lines'] for c in l]
-        why = ('cut failed' if 'error' in at else 'not open' if not is_open else 'no Khmer title' if not km else 'a line not read' if no in MISSED else OUT[no] if no in OUT else None if no in FIRST else 'photo cuts the leaf' if at['touches'] else 'torn' if at['bite'] > .07 or at['end'] > .3
+        why = ('cut failed' if 'error' in at else 'paper, not palm leaf' if at['h'] > at['w'] * .3 else 'not open' if not is_open else 'no Khmer title' if not km else 'a line not read' if no in MISSED else OUT[no] if no in OUT else None if no in FIRST else 'photo cuts the leaf' if at['touches'] else 'torn' if at['bite'] > .07 or at['end'] > .3
                else 'too little text' if len(rows[no]['lines']) < 3 or len(all_) < 90 else 'reader too unsure' if sum(c['sure'] for c in all_) / len(all_) < .8 else None)
-        sure = sum(c['sure'] for c in all_) / max(1, len(all_)); bad = WEAK.get(why); bad = 'paper' if (bad or not why) and at['h'] > at['w'] * .3 else bad and ('blank' if not all_ else bad); poor = bool(bad) and (bad not in ('torn', 'cut', 'paper') or sure < .8 or len(all_) < 90)
+        sure = sum(c['sure'] for c in all_) / max(1, len(all_)); bad = WEAK.get(why); bad = bad and ('blank' if not all_ else bad); poor = bool(bad) and (bad not in ('torn', 'cut') or sure < .8 or len(all_) < 90)
         if why: left.setdefault(why, []).append(no)
         if why and not bad:  # nothing to show, or not ours to show
             for f in (site / 'leaves' / f'{no}.webp', site / 'leaves' / f'{no}-s.webp', site / 'text' / f'{no}.json'): f.unlink(missing_ok=True)
             old.pop(no); continue
         rows[no]['lines'] = [l for l in rows[no]['lines'] if l]
-        t = lay_out(rows[no], at, no not in paper); (site / 'text' / f'{no}.json').write_text(json.dumps(t, ensure_ascii=False, separators=(',', ':')))
+        t = lay_out(rows[no], at); (site / 'text' / f'{no}.json').write_text(json.dumps(t, ensure_ascii=False, separators=(',', ':')))
         # c: letters changed when it was compared with the photo. e: there is an English translation, site/text/en/<no>.json. x: what is wrong with this leaf. z: the reading is poor, so the page shows it only when asked
-        o = {'no': no, 'title': km, 'la': la, 'en': FIRST.get(no) or NAMED.get(no, ''), 'w': at['w'], 'h': at['h'], 'n': sum(map(len, t['lines'])), 'u': sum(g[0] < SURE * 100 for l in t['guess'] for g in l), **pages(meta, no, rows[no]['photo']), **({'c': len(fixes[no])} if no in fixes else {}), **({'e': 1} if Path(site, 'text/en', no + '.json').exists() else {}), **others(site, no, pages(meta, no, rows[no]['photo']).get('p')), **({'x': bad} if bad else {}), **({'ai': 1, 'by': paper[no]['by']} if no in paper else {}), **({'z': 1} if poor else {})}
+        o = {'no': no, 'title': km, 'la': la, 'en': FIRST.get(no) or NAMED.get(no, ''), 'w': at['w'], 'h': at['h'], 'n': sum(map(len, t['lines'])), 'u': sum(g[0] < SURE * 100 for l in t['guess'] for g in l), **pages(meta, no, rows[no]['photo']), **({'c': len(fixes[no])} if no in fixes else {}), **({'e': 1} if Path(site, 'text/en', no + '.json').exists() else {}), **others(site, no, pages(meta, no, rows[no]['photo']).get('p')), **({'x': bad} if bad else {}), **({'z': 1} if poor else {})}
         shelf[2 if poor else 1 if bad else 0].append((o, ['|'.join(c['t'] for c in l) for l in t['lines']]))
     out, inside = [o for s in shelf for o, _ in s], [t for s in shelf[:2] for _, t in s]  # good leaves, then torn ones, then the poorly read, which the search inside leaves does not use
     done.write_text(json.dumps(old))

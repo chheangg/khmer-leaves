@@ -3,7 +3,8 @@ python book.py <no>   photos go to data/femc_photos/books/<no>/<no>-<page>.jpg; 
 import json, os, re, subprocess, sys, time
 ROOT = os.path.abspath(os.path.join(os.path.dirname(os.path.abspath(__file__)), *['..'] * 4)); os.chdir(ROOT); no = sys.argv[1]
 assert re.fullmatch(r'\dFEMC\d{6}', no); L = {l['no']: l for l in json.loads(open('site/leaves.js').read().split('globalThis.LEAVES=')[1].rstrip().rstrip(';'))}
-assert no in L and 'AccessOpen' in open(f'data/bdmeta/W{no}.ttl').read(), 'only manuscripts on the site, open at BDRC'
+if no not in L: print('not on the site any more, skipped'); sys.exit(0)
+assert 'AccessOpen' in open(f'data/bdmeta/W{no}.ttl').read(), 'only manuscripts on the site, open at BDRC'
 O = f'data/femc_photos/books/{no}/'; os.makedirs(O, exist_ok=True); busy = got = 0
 for p in range(1, L[no]['of'] + 1):
     f = f'{O}{no}-{p:04d}.jpg'
