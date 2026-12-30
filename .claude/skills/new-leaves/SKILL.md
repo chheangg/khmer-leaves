@@ -13,6 +13,7 @@ Run everything from the repo root. Scripts are in `.claude/skills/new-leaves/scr
 - **Leave nothing out for its subject.** Cures, spells, fortune-telling and ritual manuals belong in the library like any other book (the owner's decision). Pages of cures say they are not medical advice.
 - A leaf that only the photo shows to be unfit (a rite, too faded, notes between the lines) goes in `OUT` in `library/make_leaves.py`, with the reason.
 - **Never ask the owner to label or correct leaves.**
+- **Before writing any Khmer, read [writing-khmer.md](writing-khmer.md).** Look up every phrase you are not sure of in Khmer Wikipedia with `$K/khwiki.py "..."`; no hits means say it another way.
 - Every machine reading, AI correction and AI translation is called that on the page. Nobody has checked them.
 - Fetch slowly (`fetch.py` waits between requests, and stops after three "busy" answers). Do not remove that.
 
