@@ -125,7 +125,7 @@ if __name__ == '__main__':
         at = old[no]; km, la, is_open = record(meta, no); all_ = [c for l in rows[no]['lines'] for c in l]
         why = ('cut failed' if 'error' in at else 'not open' if not is_open else 'no Khmer title' if not km else 'a line not read' if no in MISSED else OUT[no] if no in OUT else None if no in FIRST else 'photo cuts the leaf' if at['touches'] else 'torn' if at['bite'] > .07 or at['end'] > .3
                else 'too little text' if len(rows[no]['lines']) < 3 or len(all_) < 90 else 'reader too unsure' if sum(c['sure'] for c in all_) / len(all_) < .8 else None)
-        sure = sum(c['sure'] for c in all_) / max(1, len(all_)); bad = WEAK.get(why); bad = bad and ('blank' if not all_ else 'paper' if at['h'] > at['w'] * .3 else bad); poor = bool(bad) and (bad not in ('torn', 'cut', 'paper') or sure < .8 or len(all_) < 90)
+        sure = sum(c['sure'] for c in all_) / max(1, len(all_)); bad = WEAK.get(why); bad = 'paper' if (bad or not why) and at['h'] > at['w'] * .3 else bad and ('blank' if not all_ else bad); poor = bool(bad) and (bad not in ('torn', 'cut', 'paper') or sure < .8 or len(all_) < 90)
         if why: left.setdefault(why, []).append(no)
         if why and not bad:  # nothing to show, or not ours to show
             for f in (site / 'leaves' / f'{no}.webp', site / 'leaves' / f'{no}-s.webp', site / 'text' / f'{no}.json'): f.unlink(missing_ok=True)
