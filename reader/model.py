@@ -36,13 +36,13 @@ def detect(net, g, classes, device, floor=.1):
     H, W = g.shape
     x = torch.from_numpy(np.pad(g, ((0, -H % 16), (0, -W % 16)))).float()[None, None].to(device)
     heat, box = net(x); heat = heat[0].float()
-    # the best two shapes at every spot are picked on the graphics chip: copying the whole map out took most of the time
-    top, cls = heat.max(0); two, cls2 = heat.scatter(0, cls[None], float('-inf')).max(0)
-    top, two, cls, cls2, box = (v.cpu() for v in (top.sigmoid(), two.sigmoid(), cls, cls2, box[0].float()))
+    # letters are picked on the graphics chip: copying the whole map out took most of the time
+    top, cls = heat.max(0); top, box = top.sigmoid().cpu(), box[0].float().cpu()
     peak = (top == F.max_pool2d(top[None], 3, 1, 1)[0]) & (top > floor)
-    ys, xs = torch.nonzero(peak, as_tuple=True); at = lambda v: v[ys, xs].tolist()
+    ys, xs = torch.nonzero(peak, as_tuple=True); two, cls = heat[:, ys.to(heat.device), xs.to(heat.device)].topk(2, 0) if len(ys) else (heat[:2, :0, 0], cls[:2, :0])
+    two, cls = two.sigmoid().tolist(), cls.tolist()
     out = []
-    for y, x, (dx, dy, lw, lh), p, c, p2, c2 in zip(ys.tolist(), xs.tolist(), box[:, ys, xs].T.tolist(), at(top), at(cls), at(two), at(cls2)):
+    for y, x, (dx, dy, lw, lh), p, c, p2, c2 in zip(ys.tolist(), xs.tolist(), box[:, ys, xs].T.tolist(), two[0], cls[0], two[1], cls[1]):
         cx, cy, w, h = (x + dx) * STRIDE, (y + dy) * STRIDE, np.exp(min(lw, 3)) * 16, np.exp(min(lh, 3)) * 16
         if cx < W and cy < H: out.append((p, classes[c], cx - w / 2, cy - h / 2, cx + w / 2, cy + h / 2, classes[c2] if p2 > .1 else ''))
     out.sort(key=lambda o: -o[0])

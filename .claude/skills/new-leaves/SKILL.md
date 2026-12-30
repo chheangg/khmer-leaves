@@ -73,3 +73,5 @@ then build again (step 3) so `leaves.js` knows which pages have text. Only books
 - Update the counts in `README.md` and `docs/`.
 - Merging to `main` publishes. The publish step sometimes fails at GitHub: check that the run passed, else `gh workflow run "Publish the site" --ref main`. Do that only when the owner has asked for it, then check the live site.
 - Tell the owner how many leaves were added, how many left out and why, and what is still unchecked.
+
+**Speed.** With `coremltools` in `.venv`, the reader runs on the Mac's Neural Engine (`reader/neural.py`): 2.7 s a page instead of 8.2 s on the graphics chip, with the same score on 18 checking leaves (267 and 270 wrong of 3,930 clusters). `NO_NEURAL=1` switches it off. When it is still slow, the Mac is short of memory.

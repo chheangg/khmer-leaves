@@ -36,6 +36,9 @@ def strip(img, x, y, x0, x1, z=1):
     xs = fine(int(x1) - int(x0)) + int(x0); ys = np.interp(xs, x, y)
     yy = fine(TALL)[:, None] - MID + ys[None]
     if z > 1: xs, yy = (xs + .5) * z - .5, (yy + .5) * z - .5
+    if np.array_equal(xs, np.round(xs)):  # whole columns: only the height has to be blended, which is much quicker
+        yy = np.clip(yy, 0, img.shape[0] - 1); i = np.floor(yy).astype(np.int64); j = np.minimum(i + 1, img.shape[0] - 1); c = np.clip(xs, 0, img.shape[1] - 1).astype(np.int64)
+        up, low = img[i, c].astype(np.float64), img[j, c]; return (up + (low - up) * (yy - i)).astype(np.float32)
     return map_coordinates(img.astype(np.float32), [yy, np.broadcast_to(xs, yy.shape)], order=1, mode='nearest')
 
 
@@ -108,7 +111,9 @@ def dark(g):
 
 def fit(g, turn=False):
     """a strip, made ready and padded for the reader"""
-    x = ready(np.asarray(dark(g) if turn else g, np.float32)); return np.pad(x, ((0, 0), (0, -x.shape[1] % (16 * x.shape[0] // READ)))).astype(np.float32)
+    x = ready(np.asarray(g, np.float32)); z = g.shape[0] // TALL; q = x[20 * z:76 * z]
+    if turn and ((q - q.mean()) ** 3).mean() > .3 * q.std() ** 3: x = ready(np.asarray(255 - np.asarray(g), np.float32))  # as in dark()
+    return np.pad(x, ((0, 0), (0, -x.shape[1] % (16 * x.shape[0] // READ)))).astype(np.float32)
 
 
 def open_lines(path):

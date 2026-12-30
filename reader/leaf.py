@@ -12,6 +12,10 @@ from words import open_words
 
 
 def open_both(eyes, lines):
+    import neural
+    if neural.ready():
+        net, classes, _ = open_reader(eyes, 'cpu'); L = open_lines(lines)[0]
+        if L.fine is not None: return (neural.Eyes(net), classes, 'cpu'), neural.lines_on_engine(L)
     e = open_reader(eyes); return e, open_lines(lines)[0].to(e[2])
 
 
