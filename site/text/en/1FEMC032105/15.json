@@ -1,0 +1,7 @@
+[
+ "tied; states that cannot be tied; states joined with ties; states not joined with ties; states that are ties",
+ "and can also be tied; states that can be tied but are not ties; states that are ties",
+ "and also joined with ties; states joined with ties but are not ties; states not joined with ties",
+ "but that can be tied, or cannot be tied. The group on ties. States that are floods;",
+ "states that are not floods; states that can be flooded; states that cannot be flooded; states joined with floods;"
+]

@@ -1,0 +1,7 @@
+[
+ "states not joined with floods; states that are floods and can also be flooded; states that can be flooded but are not floods;",
+ "states that are floods and also joined with floods; states joined with floods but are not",
+ "floods; states not joined with floods but that can be flooded, or cannot be flooded. The group on",
+ "floods. States that are yokes; states that are not yokes; states that can be yoked; states that cannot be yoked;",
+ "states joined with yokes; states not joined with yokes; states that are yokes"
+]
