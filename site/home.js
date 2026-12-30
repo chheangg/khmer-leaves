@@ -8,8 +8,18 @@ if (still) open(1); else { Promise.all([...fan.children].map(i => i.decode().cat
   // the bundle follows the hand a little, and closes again as you walk past it
   document.querySelector('.hero').onpointermove = e => { if (e.pointerType === 'mouse') open(.8 + .4 * e.clientX / innerWidth) };
   if (matchMedia('(hover: hover)').matches) addEventListener('scroll', () => { if (scrollY < innerHeight) open(Math.max(.15, 1 - scrollY / 700)) }, {passive: true}) }
+// four books to begin with: each is three of its own leaves, which slide past as the row is turned
+const reel = $('reel'), PICKED = Object.keys(WORDS.km.picks); let at = 0;
+reel.append(...PICKED.map((no, i) => { const li = el('li'), pile = el('a', 'pile'), t = el('div', 'tell'); pile.tabIndex = -1; pile.ariaHidden = true; pile.append(...[2, 1, 0].map(n => { const im = el('img'); im.src = `picks/${no}-${n}.webp`; im.alt = ''; im.loading = i ? 'lazy' : 'eager'; im.style.setProperty('--n', n); return im }));
+  t.append(el('h3'), el('p'), el('a', 'open')); li.append(pile, t); return li }));
+const wide = () => reel.children[1].offsetLeft - reel.children[0].offsetLeft, turnPick = n => reel.scrollTo({left: Math.max(0, Math.min(PICKED.length - 1, n)) * wide(), behavior: still ? 'auto' : 'smooth'});
+const mark = () => { const x = reel.scrollLeft / wide(); at = Math.round(x); if (!still) [...reel.children].forEach((li, i) => { li.style.setProperty('--off', (i - x).toFixed(3)); li.style.setProperty('--see', Math.max(0, Math.min(1, (1 + i - x) * 4)).toFixed(2)) }); [...$('index').children].forEach((li, i) => li.firstChild.setAttribute('aria-current', i === at)); [...reel.children].forEach((li, i) => li.inert = i !== at); $('which').textContent = `${num(at + 1)} / ${num(PICKED.length)}`; $('back1').disabled = !at; $('next1').disabled = at === PICKED.length - 1 };
+reel.addEventListener('scroll', () => requestAnimationFrame(mark), {passive: true}); addEventListener('resize', mark); $('back1').onclick = () => turnPick(at - 1); $('next1').onclick = () => turnPick(at + 1);
+reel.onkeydown = e => { const d = {ArrowRight: 1, ArrowLeft: -1}[e.key]; if (d) { e.preventDefault(); turnPick(at + d) } };
 let visits = 0;
 start(() => {
+  PICKED.forEach((no, i) => { const [name, more, words] = W.picks[no], li = reel.children[i], [pile, t] = li.children, to = link('read.html', {b: no}); pile.href = to; const h = t.children[0]; h.replaceChildren(name); h.lang = lang; if (more) h.append(el('span', '', more)); t.children[1].textContent = words.replaceAll(' ។', '\u00a0។'); t.children[2].textContent = W.begin; t.children[2].href = to });
+  $('index').replaceChildren(...PICKED.map((no, i) => { const li = el('li'), b = el('button', '', W.picks[no][0]); b.type = 'button'; b.onclick = () => turnPick(i); li.append(b); return li })); mark();
   $('wall').replaceChildren(...LEAVES.slice(0, 11).map((l, i) => { const li = el('li'), a = el('a'), im = el('img'), b = el('b', '', l.title); a.href = link('read.html', {b: l.no}); im.src = i ? l.small : l.img; im.alt = ''; im.width = l.w; im.height = l.h; im.loading = i < 3 ? 'eager' : 'lazy'; b.lang = 'km';
     a.append(im, b, el('span', '', lang === 'en' ? l.en || l.la : l.la)); a.onclick = () => { im.style.viewTransitionName = 'leaf' }; li.append(a); return arrive(li, i % 2) }));
   const long = LEAVES.filter(l => l.of), sum = String(long.reduce((a, l) => a + l.of, 0)).replace(/\B(?=(\d{3})+$)/, lang === 'km' ? '\u00a0' : ','); const read = long.reduce((a, l) => a + pagesRead(l), 0); $('why2').textContent = W.why2(num(read), num(sum));

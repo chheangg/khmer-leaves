@@ -1,7 +1,7 @@
 # Writing Khmer for the site
 
 **The rule: before you write a Khmer phrase that is not in this file and not already on the site, look up how Khmer Wikipedia writes it.**
-`python3 .claude/skills/new-leaves/scripts/khwiki.py "ពាក្យ" "ពាក្យ"` gives the number of articles that use exactly those words, and shows two sentences.
+`python3 .claude/skills/new-leaves/scripts/khwiki.py "ពាក្យ" "ពាក្យ"` (instant, many at once; it searches a copy of the whole Khmer Wikipedia) gives the number of articles that use exactly those words, and shows up to three sentences.
 
 - **5 or more articles, used in your sense:** write it.
 - **2 to 4:** read the sentences. Write it only if they mean what you mean.

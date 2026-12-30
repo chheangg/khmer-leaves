@@ -1,19 +1,22 @@
-"""python3 khwiki.py "ពាក្យ" ["ពាក្យ" ...]   how Khmer Wikipedia writes something: number of articles with exactly these words, and two sentences that use them.
-Look before writing any Khmer that is not in writing-khmer.md. 0 or 1 article: people do not write it that way, so say it another way. Answers are kept in data/work/khwiki.json, so nothing is asked twice."""
-import fcntl, json, re, sys, time, urllib.error, urllib.parse, urllib.request
+"""python3 khwiki.py "ពាក្យ" ["ពាក្យ" ...]   how Khmer Wikipedia writes something: number of articles with exactly these words, and sentences that use them.
+Look before writing any Khmer that is not in writing-khmer.md. 0 or 1 article: people do not write it that way, so say it another way.
+The first run takes the whole Khmer Wikipedia from Wikimedia (34 MB, CC BY-SA, made for this kind of use) and keeps its text in data/work/kmwiki.txt; after that nothing is asked of Wikipedia."""
+import bz2, re, sys, unicodedata, urllib.request
 from pathlib import Path
-keep = Path('data/work/khwiki.json'); keep.parent.mkdir(parents=True, exist_ok=True); lock = open('data/work/khwiki.lock', 'w'); clean = lambda s: re.sub(r'<[^>]+>|\u200b|&\w+;', '', s)
-for w in sys.argv[1:]:
-    fcntl.flock(lock, fcntl.LOCK_EX); seen = json.loads(keep.read_text()) if keep.exists() else {}
-    if w not in seen:
-        q = urllib.parse.urlencode(dict(action='query', format='json', formatversion=2, list='search', srsearch=f'"{w}"', srlimit=2, srinfo='totalhits', srprop='snippet', maxlag=5))
-        for n in range(3):
-            try: d = json.load(urllib.request.urlopen(urllib.request.Request('https://km.wikipedia.org/w/api.php?' + q, headers={'User-Agent': 'khmer-text-check/1.0'}), timeout=25))
-            except urllib.error.HTTPError as e:
-                if e.code not in (429, 503): raise
-                d = {}
-            if 'query' in d: break
-            time.sleep(30)
-        else: raise SystemExit('Wikipedia is busy. Try again in ten minutes.')
-        d = d['query']; seen[w] = [d['searchinfo']['totalhits'], [[x['title'], clean(x['snippet'])] for x in d['search']]]; keep.write_text(json.dumps(seen, ensure_ascii=False)); time.sleep(2.5)
-    fcntl.flock(lock, fcntl.LOCK_UN); print(f'{seen[w][0]:>5}  «{w}»'); [print(f'         {t}: … {s} …') for t, s in seen[w][1]]
+src, txt = Path('data/work/kmwiki_dump/kmwiki.xml.bz2'), Path('data/work/kmwiki.txt')
+tidy = lambda s: unicodedata.normalize('NFC', re.sub('[\u200b-\u200d\u2060\ufeff]', '', s)).replace('ឲ្យ', 'ឱ្យ').replace('ឲ', 'ឱ')
+if not txt.exists():
+    if not src.exists(): src.parent.mkdir(parents=True, exist_ok=True); r = urllib.request.Request('https://dumps.wikimedia.org/kmwiki/latest/kmwiki-latest-pages-articles.xml.bz2', headers={'User-Agent': 'khmer-text-check/1.0'}); src.write_bytes(urllib.request.urlopen(r).read())
+    out = []
+    for m in re.finditer(r'<title>([^<]*)</title>\s*<ns>0</ns>.*?<text[^>]*>(.*?)</text>', bz2.decompress(src.read_bytes()).decode(), re.S):
+        t = m[2].replace('&lt;', '<').replace('&gt;', '>').replace('&quot;', '"').replace('&amp;', '&')
+        if t.lstrip().upper().startswith('#REDIRECT') or t.lstrip().startswith('#បញ្ជូន'): continue
+        t = re.sub(r'<ref[^>]*/>|<ref.*?</ref>|<!--.*?-->|<[^>]+>', '', t, flags=re.S)
+        for _ in range(4): t = re.sub(r'\{\{[^{}]*\}\}|\{\|[^{}]*\|\}', '', t)
+        t = re.sub(r'\[\[(?:[^\]|]*\|)?([^\]|]*)\]\]|\[https?:\S+ ?([^\]]*)\]', lambda x: x[1] or x[2] or '', t); out.append(m[1] + '\t' + re.sub(r"\s+", ' ', t.replace("'''", '').replace("''", '')))
+    txt.write_text(tidy('\n'.join(out)))
+A = [l.split('\t', 1) for l in txt.read_text().split('\n')]
+about = lambda s: len(re.findall('ព្រះ|កម្ពុជា|ខ្មែរ|រឿងព្រេង', s[:3000]))  # articles on Cambodia, Buddhism and tales first: some others are machine translations
+for w in map(tidy, sys.argv[1:]):
+    hits = sorted((a for a in A if w in a[1]), key=lambda a: -about(a[1])); print(f'{len(hits):>5}  «{w}»')
+    for t, s in hits[:3]: i = s.index(w); print(f'         {t}: … {s[max(0, i - 70):i + len(w) + 70]} …')
