@@ -1,7 +1,15 @@
 // Used by all three pages: language, small helpers, and links
 const $ = i => document.getElementById(i), el = (t, c, x) => { const e = document.createElement(t); if (c) e.className = c; if (x) e.textContent = x; return e };
 const params = new URLSearchParams(location.search), still = matchMedia('(prefers-reduced-motion: reduce)').matches;
-let lang = (() => { try { return localStorage.lang } catch { } })() === 'en' ? 'en' : 'km', W = WORDS[lang];
+// a link may ask for a language (?lang=en); it is then kept, like a press on the button
+if (['km', 'en'].includes(params.get('lang'))) try { localStorage.lang = params.get('lang') } catch { }
+let lang = (params.get('lang') || (() => { try { return localStorage.lang } catch { } })()) === 'en' ? 'en' : 'km', W = WORDS[lang];
+// what search engines and link previews see: title, words, and the address of this page in each language
+const SITE = 'https://chheangg.github.io/khmer-leaves/', NAME = {km: 'សាស្ត្រាស្លឹករឹត', en: 'Khmer leaves'};
+function head(title, words, page = '', o = {}, hidden = false) { const at = lang => SITE + link(page, lang === 'en' ? {...o, lang} : o), put = (sel, tag, set) => { const e = document.head.querySelector(sel) || document.head.appendChild(document.createElement(tag)); Object.entries(set).forEach(([k, v]) => e.setAttribute(k, v)) };
+  document.title = title; const t = (words || '').trim(), end = t.length > 300 ? t.lastIndexOf(' ', 300) : t.length, d = t.slice(0, end) + (end < t.length ? ' …' : '');
+  if (d) { put('meta[name=description]', 'meta', {name: 'description', content: d}); put('meta[property="og:description"]', 'meta', {property: 'og:description', content: d}) } put('meta[property="og:title"]', 'meta', {property: 'og:title', content: title}); put('meta[property="og:url"]', 'meta', {property: 'og:url', content: at(lang)});
+  put('link[rel=canonical]', 'link', {rel: 'canonical', href: at(lang)}); for (const [h, l] of [['km', 'km'], ['en', 'en'], ['x-default', 'km']]) put(`link[hreflang="${h}"]`, 'link', {rel: 'alternate', hreflang: h, href: at(l)}); put('meta[name=robots]', 'meta', {name: 'robots', content: hidden ? 'noindex,follow' : 'index,follow,max-image-preview:large'}) }
 const num = n => lang === 'km' ? String(n).replace(/\d/g, d => '០១២៣៤៥៦៧៨៩'[d]) : String(n);
 const size = e => e.parts.reduce((a, p) => a + p[2], 0), key = e => e.no || e.parts[0][1].split('.').pop();
 const kinds = new Map(SHELF.filter(k => k[3]).map(([k, en, km, n]) => [k, {en, km, n}])), kindAt = c => SHELF[c.charCodeAt() - 97][0], order = [...kinds.keys()];
@@ -39,4 +47,4 @@ function start(draw) {
   // on a phone the search box waits behind its button
   const bar = document.querySelector('.bar'); if (bar) { bar.querySelector('#find button').addEventListener('click', e => { if (!$('q').offsetWidth) { e.preventDefault(); bar.classList.add('open'); $('q').focus() } }); $('q').addEventListener('keydown', e => { if (e.key === 'Escape') bar.classList.remove('open') }) }
   document.querySelectorAll('.go a').forEach(a => { if (a.pathname === location.pathname) a.setAttribute('aria-current', 'page') });
-  $('lang').onclick = async () => { await soon; lang = lang === 'km' ? 'en' : 'km'; try { localStorage.lang = lang } catch { } document.startViewTransition && !still ? document.startViewTransition(say) : say() }; say() }
+  $('lang').onclick = async () => { await soon; lang = lang === 'km' ? 'en' : 'km'; try { localStorage.lang = lang } catch { } if (new URLSearchParams(location.search).has('lang')) { const u = new URL(location.href); u.searchParams.delete('lang'); history.replaceState(null, '', u) } document.startViewTransition && !still ? document.startViewTransition(say) : say() }; say() }

@@ -58,7 +58,8 @@ row.onpointerover = x => { if (x.pointerType === 'mouse') wait('mouse', !!x.targ
 new IntersectionObserver(([x]) => { insight = x.isIntersecting; run() }, {threshold: .5}).observe(row);
 reel.onkeydown = e => { const d = {ArrowRight: 1, ArrowLeft: -1}[e.key]; if (d) { e.preventDefault(); step(d); run() } };
 let visits = 0;
-start(() => {
+const HOME = {km: 'សាស្ត្រាស្លឹករឹតពីវត្តនានាក្នុងប្រទេសកម្ពុជា មានរូបថតស្លឹក អក្សរខ្មែរដែលអាចស្វែងរកបាន និងការបកប្រែជាភាសាអង់គ្លេស ។', en: 'Read Khmer palm-leaf manuscripts (sleuk rith) from the wats of Cambodia: photos of the leaves, the text in Khmer letters, and English. Free to read.'};
+start(() => { head(lang === 'en' ? 'Khmer palm-leaf manuscripts, read and put into English · Khmer leaves' : 'សាស្ត្រាស្លឹករឹតខ្មែរ រូបថត និងអត្ថបទ', HOME[lang]);
   PICKED.forEach((no, i) => { const [name, more, words] = W.picks[no], li = reel.children[i], [, pile, t] = li.children, to = link('read.html', {b: no}); pile.href = to; const h = t.children[0]; h.replaceChildren(name); h.lang = lang; if (more) h.append(el('span', '', more)); t.children[1].textContent = words.replaceAll(' ។', '\u00a0។');  const l = LEAVES.find(l => l.no === no); const [begin, about] = t.children[2].children; begin.textContent = W.begin; begin.href = link('read.html', {b: no, p: Math.min(l.p, l.r?.[0] ?? l.p)}); about.href = to; about.textContent = W.aboutbook; const [src, by, shows] = WHO[no], f = t.children[3]; f.href = src; f.textContent = `${shows[lang]}${lang === 'km' ? '\u00a0។' : '.'} ${W.cropped} ${by}` });
   mark();
   $('wall').replaceChildren(...LEAVES.slice(0, 11).map((l, i) => { const li = el('li'), a = el('a'), im = el('img'), b = el('b', '', l.title); a.href = link('read.html', {b: l.no}); im.src = i ? l.small : l.img; im.alt = ''; im.width = l.w; im.height = l.h; im.loading = i < 3 ? 'eager' : 'lazy'; b.lang = 'km';
