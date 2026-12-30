@@ -15,11 +15,11 @@ const whatIs = (work, kind) => { const w = work && works.all[work - 1]; return [
 const kindName = k => k === '*' ? W.all : kinds.get(k)[lang], about = k => ABOUT[k]?.[lang] || '';
 const link = (page, o) => { const p = new URLSearchParams(Object.entries(o).filter(x => x[1] != null && x[1] !== '')); return page + (p.size ? '?' + p : '') };
 // a title with every place the search matches marked; whole letters with their feet and vowels, never half of one
-function marked(t, q) { const out = el('span'), on = []; if (q) for (let i = t.indexOf(q); i >= 0; i = t.indexOf(q, i + q.length)) on.push([i, i + q.length]);
+function marked(t, q) { const out = el('span'), on = []; q = q && tidy(q); if (q) for (let i = t.indexOf(q); i >= 0; i = t.indexOf(q, i + q.length)) if (t[i - 1] !== '្') on.push([i, i + q.length]);
   let i = 0, last = null; for (const [g] of t.matchAll(/[ក-ឳ](?:្[ក-ឳ]|[ា-៑៓៝])*|[^]/gu)) { const z = i + g.length, hit = on.some(([a, b]) => i < b && z > a); if (!last || last.hit !== hit) { last = {hit, e: el(hit ? 'mark' : 'span')}; out.append(last.e) } last.e.textContent += g; i = z }
   return out }
 // a leaf's text comes only when it is needed
-LEAVES.forEach((l, i) => { l.kind = kindAt(LEAFKIND[i]); l.work = globalThis.works?.leaf[i]; l.img = `leaves/${l.no}.webp`; l.small = `leaves/${l.no}-s.webp`; l.url = `https://library.bdrc.io/show/bdr:MW${l.no}` });
+LEAVES.forEach((l, i) => { l.title = tidy(l.title); l.kind = kindAt(LEAFKIND[i]); l.work = globalThis.works?.leaf[i]; l.img = `leaves/${l.no}.webp`; l.small = `leaves/${l.no}-s.webp`; l.url = `https://library.bdrc.io/show/bdr:MW${l.no}` });
 const full = async l => l && (l.cut ? l : Object.assign(l, await (await fetch(`text/${l.no}.json${V}`)).json()));
 // the box around some letters
 const spot = (s, a = 0, b = s.length) => { const x = s.slice(a, b).map(c => c.box); return [Math.min(...x.map(b => b[0])), Math.min(...x.map(b => b[1])), Math.max(...x.map(b => b[2])), Math.max(...x.map(b => b[3]))] };

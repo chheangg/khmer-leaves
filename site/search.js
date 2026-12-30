@@ -3,8 +3,10 @@
 // leaf: {lines: [[{t: 'ថ្នាំ', box: [x0, y0, x1, y1]}, ...], ...]}, one entry per syllable, in reading order.
 (() => {
 const LEN = 32, BASE = /[ក-ឳ]/;
-// scribes put the យ of some words under the letter (ហ្យើ for ហើយ, ព្យី for ពី, ម្យួយ for មួយ): read those like today's spelling
-const now = s => s.replace(/([ហឡ])្យើ/g, '$1ើយ').replace(/្យ(?=[ីឹឺួ])/g, '');
+// scribes put the យ of some words under the letter (ហ្យើ for ហើយ, ព្យី for ពី, ម្យួយ for មួយ, ស្យ្រី for ស្រី, ថ្ង្យៃ for ថ្ងៃ): read those like today's spelling
+// some titles were typed with the vowel before the foot (ត្រៃ្យភូម), which no font can join: put the foot first, as Unicode asks
+const tidy = s => s.replace(/([ា-ៈ័់៍]+)((?:្[ក-ឳ])+)/g, '$2$1').replace(/េ[ិី]/g, 'ើ');
+const now = s => tidy(s).replace(/([ហឡ])្យើ/g, '$1ើយ').replace(/្យ(?=(?:្រ)?[ៃីឹឺួ])/g, '');
 const fold = s => [...Abugida.fold(now(s), 'km')].filter(c => /[ក-៓០-៩]/.test(c)).join('');
 // cheapest way to find q somewhere inside t: [mistakes, first letter, last letter]
 function inside(q, t) {
@@ -35,8 +37,10 @@ function apart(q, t) {
   }
   return best;
 }
-// a text that holds the search letter for letter always counts as the same word, even when it goes on inside a written letter
-const near = (r, t) => { const x = apart(r, t), i = x[0] && r ? t.indexOf(r) : -1; return i < 0 || x[0] <= .15 * r.length ? x : [.15 * r.length, i, i + r.length] };
+// where a text holds the search letter for letter: whole letters are best, then a letter that goes on with a vowel, then one that goes on with a foot.
+// A foot is not its consonant: រ is not found in ព្រះ, unless the search itself asks for a foot
+const held = (r, t) => { let best = null; for (let i = r ? t.indexOf(r) : -1; i >= 0; i = t.indexOf(r, i + 1)) { if (t[i - 1] === '្') continue; const c = t[i + r.length] || '', far = c === '្' ? .1 : MARK.test(c) ? .05 : 0; if (!best || far < best[0]) best = [far, i, i + r.length]; if (!far) break } return best };
+const near = (r, t) => { const x = held(r, t); return x ? [x[0] * r.length, x[1], x[2]] : apart(r, t) };
 const raw = s => now(s.normalize('NFC')).replace(/[^ក-៓០-៩]/g, ''), FAR = .5, NEAR = .2;
 class Leaves {
   constructor(leaves, most = .3) {
@@ -60,12 +64,12 @@ class Leaves {
     return this.titles.map((t, leaf) => [inside(q, t)[0], leaf]).filter(x => x[0] <= Math.floor(q.length * this.most)).sort((a, b) => a[0] - b[0]).map(x => x[1]);
   }
   // how many times a leaf holds the exact spelling
-  times(leaf, text) { const r = raw(text); return r ? this.whole[leaf].reduce((n, t) => n + t.split(r).length - 1, 0) : 0; }
+  times(leaf, text) { const r = raw(text); let n = 0; if (r) for (const t of this.whole[leaf]) for (let i = t.indexOf(r); i >= 0; i = t.indexOf(r, i + r.length)) n += t[i - 1] !== '្'; return n; }
   // [{leaf, score, mistakes, at: [[line, syllable], ...]}], best first
   search(text) {
     const q = fold(text), r = raw(text); if (!q || !r || !this.wins.length) return [];
     // the engine finds the likely places; places that hold the exact spelling are always looked at too, however short the search is
-    const ids = new Set(this.index.search(now(text), 1000)), top = Math.max(1e-9, ...this.index.scores.values()), hits = []; this.raw.forEach((t, i) => { if (t.includes(r)) ids.add(i) });
+    const ids = new Set(this.index.search(now(text), 1000)), top = Math.max(1e-9, ...this.index.scores.values()), hits = []; this.raw.forEach((t, i) => { if (held(r, t)) ids.add(i) });
     for (const i of ids) {
       const w = this.wins[i], t = w.s.map(x => x.f).join(''), own = w.s.flatMap((x, k) => [...raw(x.t)].map(() => k));
       const d = this.raw[i].includes(r) ? 0 : inside(q, t)[0]; if (d > Math.floor(q.length * this.most)) continue;
@@ -83,19 +87,19 @@ const latin = s => s.normalize('NFD').toLowerCase().replace(/ø|œ/g, 'o').repla
 class Titles {
   constructor(list, most = .25) { this.most = most; this.km = list.map(e => e.km.map(raw)); this.sound = list.map(e => e.km.map(fold)); this.la = list.map(e => [...e.la, ...(e.en ? [e.en] : [])].map(latin));
     this.own = []; const names = []; this.km.forEach((ns, at) => ns.forEach(n => { names.push(n); this.own.push(at) })); this.index = new Abugida.Index(names, 'km', 'ours'); }
-  // [{at, off, mistakes, same}], best first: the engine finds titles spelled much like the search, then the closest spelling goes first
+  // [{at, off, mistakes, same, lead}], best first, and titles that begin with the search before titles that hold it further on: the engine finds titles spelled much like the search, then the closest spelling goes first
   search(text) {
-    const byExtra = (names, n) => Math.min(99, ...names.map(t => Math.abs(t.length - n))), best = hits => hits.sort((a, b) => b.same - a.same || a.off - b.off || a.extra - b.extra);
+    const byExtra = (names, n) => Math.min(99, ...names.map(t => Math.abs(t.length - n))), best = hits => hits.sort((a, b) => b.same - a.same || a.lead - b.lead || a.off - b.off || a.extra - b.extra);
     if (!/[ក-៿]/.test(text)) { const q = latin(text), hits = []; if (q.length < 2) return hits;
-      this.la.forEach((names, at) => { const mistakes = Math.min(99, ...names.map(t => inside(q, t)[0])); if (mistakes <= Math.floor(q.length * this.most)) hits.push({at, mistakes, off: mistakes / q.length, same: !mistakes, extra: byExtra(names, q.length)}) }); return best(hits) }
+      this.la.forEach((names, at) => { const mistakes = Math.min(99, ...names.map(t => inside(q, t)[0])); if (mistakes <= Math.floor(q.length * this.most)) hits.push({at, mistakes, off: mistakes / q.length, same: !mistakes, lead: names.some(t => t.startsWith(q)) ? 0 : 1, extra: byExtra(names, q.length)}) }); return best(hits) }
     const r = raw(text), q = fold(text), found = new Set(); if (!r) return [];
     this.km.forEach((ns, at) => { if (ns.some(t => t.includes(r)) || q && this.sound[at].some(t => t.includes(q))) found.add(at) });
     // the exact spelling comes first. After that a short search goes by the letters, a longer one by the engine, which knows misspelled words better
     const rank = new Map(); this.index.search(r, 40).forEach((i, n) => { const at = this.own[i]; found.add(at); if (!rank.has(at)) rank.set(at, n) }); const hits = [], short = r.length < 5;
     for (const at of found) { const off = Math.min(99, ...this.km[at].map(t => near(r, t)[0])) / r.length, n = rank.get(at) ?? 99, same = off <= NEAR;
-      if (off < FAR || !short && n < 10 && off < .75) hits.push({at, mistakes: +!same, off: same || short ? off : 1 + n / 100, same, extra: byExtra(this.km[at], r.length)}) }
+      if (off < FAR || !short && n < 10 && off < .75) hits.push({at, mistakes: +!same, off: same || short ? off : 1 + n / 100, same, lead: Math.min(1, ...this.km[at].filter(t => t.startsWith(r)).map(t => held(r, t.slice(0, r.length + 1))[0])), extra: byExtra(this.km[at], r.length)}) }
     return best(hits);
   }
 }
-globalThis.Leaves = Leaves; globalThis.Titles = Titles;
+globalThis.Leaves = Leaves; globalThis.Titles = Titles; globalThis.tidy = tidy;
 })();
