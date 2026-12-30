@@ -20,6 +20,8 @@ jobs:
       - run: node test/titles.mjs && node test/rule.mjs && node test/old_spelling.mjs && node test/closest.mjs
       # new address for every script and style at each publish, so a browser never mixes old files with new ones
       - run: sed -i -E "s/(src|href)=\"([a-z_]+\.(js|css))\"/\1=\"\2?v=${GITHUB_SHA::8}\"/g" site/*.html && ! grep -E '(src|href)="[a-z_]+\.(js|css)"' site/*.html
+      # the list of pages for search engines
+      - run: python3 library/make_sitemap.py
       - uses: actions/configure-pages@v5
       - uses: actions/upload-pages-artifact@v3
         with:
