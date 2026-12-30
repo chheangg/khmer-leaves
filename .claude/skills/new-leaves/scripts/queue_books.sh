@@ -7,7 +7,7 @@ fetch() {
 import json, sys
 L = json.loads(open('site/leaves.js').read().split('globalThis.LEAVES=')[1].rstrip().rstrip(';'))
 print(*[l['no'] for l in sorted(L, key=lambda l: l.get('of', 0)) if 0 < l.get('of', 0) <= int(sys.argv[1]) and 'r' not in l])" $most); do
-    [ "$(df -g . | awk 'NR==2{print $4}')" -lt 5 ] && { echo "disk under 5 GB, stopped"; return; }
+    while [ "$(df -g . | awk 'NR==2{print $4}')" -lt 5 ]; do echo "$(date +%H:%M) disk under 5 GB, waiting"; sleep 600; done
     said=$(.venv/bin/python $K/book.py $no 2>&1); ok=$?; echo "$no ${said//$'\n'/ }"; [ $ok -ne 0 ] && return
   done; echo "all fetched"; }
 fetch "$@" & job=$!
