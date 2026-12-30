@@ -36,6 +36,6 @@ for r in rows.values():
     r['lines'] = [l for l in r['lines'] if len(l) > 2]; r['lines'], again = reread(r['lines'], no, int(p)); all_ = [c for l in r['lines'] for c in l]
     if len(r['lines']) < 2 or len(all_) < 40 or statistics.mean(c['sure'] for c in all_) < .75: to.unlink(missing_ok=True); out += 1; continue
     t = lay_out(r, dict(k=k, x0=0, y0=0, w=WIDE)); fix = FIXES.get(f'{no}-{int(p)}', [])
-    if fix: t['lines'] = corrected(t, fix, r['photo'])['lines']; t['cut'] = [[c + sum(not was and j == n and i <= c for j, i, was, *_ in fix) for c in cut] for n, cut in enumerate(t['cut'])]
+    if fix: t['lines'] = corrected(t, fix, r['photo'])['lines']; t['cut'] = [[c + sum((not was and i <= c) - (not now and i < c) for j, i, was, now, *_ in fix if j == n) for c in cut] for n, cut in enumerate(t['cut'])]
     write(to, t, round(im.height * k), **({'c': again} if again else {})); kept += 1
 print(len(whole), 'whole books,', kept, 'pages with text,', out, 'left as photos')
