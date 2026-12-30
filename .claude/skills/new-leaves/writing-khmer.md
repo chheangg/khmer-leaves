@@ -20,7 +20,7 @@ A description must not be bare. Before writing one, find what Khmer Wikipedia sa
 
 ## How to write
 1. **Compose in Khmer.** Close the English, think what a Khmer reader wants to know, and write that. The two languages need not match line by line.
-2. Short sentences, one idea each. End with « ។» after a space, as the site does.
+2. Flowing sentences, not a string of short ones (the owner's rule). Join related ideas with ដែល, ដើម្បី, ដោយ, ហើយ, ព្រោះ, ប៉ុន្តែ, លុះដល់, ប្រសិនបើ, as Khmer Wikipedia does; a short sentence only now and then, and never four ideas in one. End with « ។» after a space, as the site does.
 3. Open the way Khmer Wikipedia opens an article: `X គឺជា + kind of work`, then what it tells.
 4. Royal and sacred words for kings, the Buddha and monks (ព្រះអង្គ, សោយរាជ្យ, យាងទៅ, សម្ដែង, គង់). Plain words for everyone else.
 5. Explain a term the first time. Quote letters and unusual words «ត».
