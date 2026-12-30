@@ -1,0 +1,7 @@
+[
+"States that are not wrong grasping. States that are wrongly grasped. States that are not wrongly grasped. States associated with wrong grasping. States dissociated",
+"from wrong grasping. States that are wrong grasping and are wrongly grasped. States that are wrongly grasped but are not wrong grasping.",
+"States that are wrong grasping and are associated with wrong grasping. States that are associated with wrong grasping but are not wrong grasping.",
+"States dissociated from wrong grasping, both those wrongly grasped and those not wrongly grasped. This is the cluster of wrong grasping.",
+"States with an object. States without an object. States that are mind. States that are not mind. States that are mental factors. States that are not mental factors."
+]
