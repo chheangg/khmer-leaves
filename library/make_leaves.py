@@ -15,6 +15,7 @@ WIDE, SURE = 3000, .85
 OUT = {'1FEMC039072': 'too faded', '1FEMC035738': 'smudged, notes between the lines'}  # left out after looking at the photo
 # why a leaf is shown with a warning, and the word for it in site/words.js
 WEAK = {'torn': 'torn', 'photo cuts the leaf': 'cut', 'too little text': 'little', 'reader too unsure': 'unsure', 'a line not read': 'line', 'too faded': 'faded', 'smudged, notes between the lines': 'smudged'}
+EMPTY = {'1FEMC034021'}  # blank leaves: the reader took marks on them for letters (seen on the photo)
 MISSED = {'1FEMC036897'}  # the reader did not see a whole line of these
 # shown first, with an English title (ours, unchecked)
 FIRST = {'1FEMC031159': 'The first awakening, a life of the Buddha', '1FEMC030209': 'Sutra on Nirvana', '1FEMC033688': 'Sutra on Blessings', '1FEMC034320': 'Lady Subhadra',
@@ -146,6 +147,7 @@ if __name__ == '__main__':
     for no in rows:  # books corrected from the photo by AI start from the reading of the whole book, as make_pages.py does
         if not (Path(__file__).parent / 'reread' / f'{no}.json').exists(): continue
         r = next(r for f in sorted((read.parent / 'books').glob('read*.jsonl')) for l in f.open() if rows[no]['photo'] in l and l.endswith('\n') for r in [json.loads(l)]); lines, again[no] = reread([l for l in r['lines'] if len(l) > 2], no, int(r['photo'][-8:-4])); rows[no] = {**r, 'lines': lines}
+    for no in EMPTY & rows.keys(): rows[no] = {**rows[no], 'lines': []}
     where = {no: next(f / r['photo'] for f in folders if (f / r['photo']).exists()) for no, r in rows.items()}
     for d in ('leaves', 'text'): (site / d).mkdir(exist_ok=True)
     with ProcessPoolExecutor(2) as pool:
