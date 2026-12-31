@@ -24,6 +24,7 @@ def write(to, t, h, **more):
     s = [['|'.join(c['t'] for c in l), col(l, 0), col(l, 2), col(l, 1), round(statistics.median(c['box'][3] - c['box'][1] for c in l)), cut, [i for i, c in enumerate(l) if c.get('gap')]] for l, cut in zip(t['lines'], t['cut'])]
     to.parent.mkdir(parents=True, exist_ok=True); to.write_text(json.dumps(dict(w=WIDE, h=h, **more, s=s), ensure_ascii=False, separators=(',', ':')))
 FIXES = json.loads(Path('library/page_corrections.json').read_text())
+WAS = {n: (w, h) for f in [Path('data/work/widths.jsonl')] if f.exists() for n, w, h in map(json.loads, f.open())}  # photos made smaller after reading, by shrink.py: their size when they were read
 for r in rows.values():
     if r['photo'].split('-')[0] not in whole - PAPER: continue
     no, p = r['photo'][:-4].split('-'); to = site / 'text' / no / f'{int(p)}.json'
@@ -32,10 +33,10 @@ for r in rows.values():
         else: to.unlink(missing_ok=True); out += 1
         continue
     if not (books / no / r['photo']).exists(): kept += to.exists(); continue  # photo deleted to save room; its text was written before
-    im = Image.open(books / no / r['photo']); k = WIDE / im.width
+    wide, high = WAS.get(r['photo']) or Image.open(books / no / r['photo']).size; k = WIDE / wide
     r['lines'] = [l for l in r['lines'] if len(l) > 2]; r['lines'], again = reread(r['lines'], no, int(p)); all_ = [c for l in r['lines'] for c in l]
     if len(r['lines']) < 2 or len(all_) < 40 or statistics.mean(c['sure'] for c in all_) < .75: to.unlink(missing_ok=True); out += 1; continue
     t = lay_out(r, dict(k=k, x0=0, y0=0, w=WIDE)); fix = FIXES.get(f'{no}-{int(p)}', [])
     if fix: t['lines'] = corrected(t, fix, r['photo'])['lines']; t['cut'] = [[c + sum((not was and i <= c) - (not now and i < c) for j, i, was, now, *_ in fix if j == n) for c in cut] for n, cut in enumerate(t['cut'])]
-    write(to, t, round(im.height * k), **({'c': again} if again else {})); kept += 1
+    write(to, t, round(high * k), **({'c': again} if again else {})); kept += 1
 print(len(whole), 'whole books,', kept, 'pages with text,', out, 'left as photos')
