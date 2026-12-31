@@ -9,7 +9,7 @@ from pathlib import Path
 from PIL import Image
 from make_leaves import corrected, lay_out, pages, reread
 read, books, site = map(Path, sys.argv[1:]); WIDE = 3000; kept = out = 0
-rows = {r['photo']: r for f in sorted(read.parent.glob('read*.jsonl')) for l in f.open() if l.endswith('\n') for r in [json.loads(l)]}  # every read*.jsonl beside it; a line still being written is left for next time
+rows = {r['photo']: r for f in sorted(read.parent.glob('read*.jsonl')) for l in f.open() if l.endswith('\n') for r in [json.loads(l[l.index('{"photo"'):])]}  # every read*.jsonl beside it; a line still being written is left for next time; macOS sometimes prints a warning in front of a line
 whole = {d.name for d in books.iterdir() if d.is_dir() and (n := pages('data/bdmeta', d.name, f'{d.name}-0001.jpg').get('of')) and all(f'{d.name}-{p:04d}.jpg' in rows for p in range(1, n + 1))}
 LABELS = json.loads(Path('library/labels.json').read_text()); PAPER = set(json.loads(Path('library/not_leaves.json').read_text()))  # not on the site
 for no, a in LABELS.items():
