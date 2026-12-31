@@ -1,0 +1,7 @@
+[
+"States that can be known in one way, states that cannot be known in one way: the short intermediate twos. States that are taints, states that are not taints. States open to taints, states not open to taints. States associated with taints,",
+"states dissociated from taints. States that are both taints and open to taints, states that are open to taints but are not taints. States that are both taints and associated with taints, states that are associated with taints",
+"but are not taints. States dissociated from taints but open to taints, and those not open to taints either: the group on taints. States that are fetters, states that are not fetters. States",
+"open to fetters, states not open to fetters. States associated with fetters, states dissociated from fetters. States that are both fetters and open to fetters,",
+"states that are open to fetters but are not fetters. States that are both fetters and associated with fetters, states that are associated with fetters but are not"
+]
