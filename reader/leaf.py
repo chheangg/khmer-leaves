@@ -71,5 +71,5 @@ def read_leaf(both, g, words=None, second=None):
 if __name__ == '__main__':
     both = open_both(*sys.argv[1:3]); words = open_words(both[1]) if both[1].text or os.path.exists('models/words.pkl') else None
     from second import open_second
-    second = open_second()
+    second = open_second(device='mps' if torch.backends.mps.is_available() else 'cpu')  # the same text as on the processor, and several times faster when the computer is busy
     for f in sys.argv[3:]: print(json.dumps(dict(photo=os.path.basename(f), lines=read_leaf(both, np.asarray(Image.open(f).convert('L')), words, second)), ensure_ascii=False))
