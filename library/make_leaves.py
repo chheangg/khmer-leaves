@@ -101,9 +101,10 @@ def reread(lines, no, p):
     return out, n
 
 
+COUNT = {'1FEMC030294': 55}  # no page count in BDRC's record; counted in its list of images
 def pages(folder, no, photo):
     """Which page of the manuscript this is, and how many there are."""
-    n = [int(m[1]) for f in Path(folder).glob(f'*{no}.ttl') if (m := re.search(r'volumePagesTotal\s+(\d+)', f.read_text()))]; p = re.fullmatch(no + r'-(\d{4})\.jpg', photo)
+    n = [int(m[1]) for f in Path(folder).glob(f'*{no}.ttl') if (m := re.search(r'volumePagesTotal\s+(\d+)', f.read_text()))] or [COUNT[x] for x in [no] if x in COUNT]; p = re.fullmatch(no + r'-(\d{4})\.jpg', photo)
     return {'p': int(p[1]), 'of': n[0]} if n and p and int(p[1]) <= n[0] else {}
 
 
