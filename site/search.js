@@ -84,14 +84,33 @@ class Leaves {
 }
 // The catalogue: titles in Khmer, in Latin letters or in English, with a few mistakes allowed
 const latin = s => s.normalize('NFD').toLowerCase().replace(/ø|œ/g, 'o').replace(/[^a-z]/g, '');
+// English words worth looking for, without accents; a plural also finds the word itself
+const STOP = new Set('a an and are as at be been but by did do for from had has have he her hers him his if in into is it its me my no not of off on or our out she so than that the their them then there these they this those to too up us was we were what when which who will with would you your'.split(' '));
+const bare = s => s.normalize('NFD').replace(/\p{M}/gu, '').toLowerCase().replace(/ø|œ/g, 'o'), english = s => (bare(s).match(/[a-z]{2,}/g) || []).filter(w => !STOP.has(w)).map(w => w.length > 4 && w.endsWith('s') && !w.endsWith('ss') ? w.slice(0, -1) : w);
+// The translated pages, by word. get(three letters) gives one small part of the list made by library/make_english.py, or null
+class Pages {
+  constructor(get) { this.get = get; this.parts = new Map() }
+  part(k) { if (!this.parts.has(k)) this.parts.set(k, this.get(k).catch(() => { this.parts.delete(k); return null })); return this.parts.get(k) }
+  // [{leaf, page, pages}]: manuscripts with a page that holds every word, those with the most such pages first
+  async search(text) {
+    const words = [...new Set(english(text))]; if (!words.length) return []; let all = null;
+    for (const d of await Promise.all(words.map(w => this.part(w.slice(0, 3)).then(p => [w, p || {}])))) {
+      const [w, part] = d, mine = new Map(); for (const x in part) if (x === w || w.length > 2 && x.startsWith(w)) for (const [leaf, ...ps] of part[x]) { const at = mine.get(leaf) || mine.set(leaf, new Map()).get(leaf), whole = x === w || x === w + 's' ? 1 : 0; ps.forEach(p => at.set(p, Math.max(at.get(p) || 0, whole))) }
+      if (!all) all = mine; else for (const [leaf, ps] of all) { const own = mine.get(leaf); for (const [p, n] of ps) own?.has(p) ? ps.set(p, n + own.get(p)) : ps.delete(p); if (!ps.size) all.delete(leaf) }
+    }
+    return [...all].map(([leaf, ps]) => { const top = Math.max(...ps.values()), good = [...ps].filter(x => x[1] === top).map(x => x[0]).sort((a, b) => a - b); return {leaf, page: good[0], pages: ps.size, top, same: true, off: 0} }).sort((a, b) => b.top - a.top || b.pages - a.pages);
+  }
+}
 class Titles {
-  constructor(list, most = .25) { this.most = most; this.km = list.map(e => e.km.map(raw)); this.sound = list.map(e => e.km.map(fold)); this.la = list.map(e => [...e.la, ...(e.en ? [e.en] : [])].map(latin));
+  constructor(list, most = .25) { this.most = most; this.km = list.map(e => e.km.map(raw)); this.sound = list.map(e => e.km.map(fold)); this.la = list.map(e => e.la.map(latin)); this.en = list.map(e => e.en ? latin(e.en) : ''); this.words = list.map(e => english(e.en || ''));
     this.own = []; const names = []; this.km.forEach((ns, at) => ns.forEach(n => { names.push(n); this.own.push(at) })); this.index = new Abugida.Index(names, 'km', 'ours'); }
   // [{at, off, mistakes, same, lead}], best first, and titles that begin with the search before titles that hold it further on: the engine finds titles spelled much like the search, then the closest spelling goes first
   search(text) {
     const byExtra = (names, n) => Math.min(99, ...names.map(t => Math.abs(t.length - n))), best = hits => hits.sort((a, b) => b.same - a.same || a.lead - b.lead || a.off - b.off || a.extra - b.extra);
-    if (!/[ក-៿]/.test(text)) { const q = latin(text), hits = []; if (q.length < 2) return hits;
-      this.la.forEach((names, at) => { const mistakes = Math.min(99, ...names.map(t => inside(q, t)[0])); if (mistakes <= Math.floor(q.length * this.most)) hits.push({at, mistakes, off: mistakes / q.length, same: !mistakes, lead: names.some(t => t.startsWith(q)) ? 0 : 1, extra: byExtra(names, q.length)}) }); return best(hits) }
+    if (!/[ក-៿]/.test(text)) { const q = latin(text), hits = [], asked = english(text); if (q.length < 2) return hits;
+      // an English name holds the search when every word of it begins a word of the name; misspelled, only a longer search finds it: one letter off, "king" is in far too many names
+      this.la.forEach((names, at) => { const own = asked.length && asked.every(w => this.words[at].some(x => x.startsWith(w))), mistakes = Math.min(99, ...names.map(t => inside(q, t)[0]), asked.length && q.length > 5 && this.en[at] ? Math.max(1, inside(q, this.en[at])[0]) : 99);
+        if (own || mistakes <= Math.floor(q.length * this.most)) hits.push({at, mistakes: own ? 0 : mistakes, off: own ? 0 : mistakes / q.length, same: own || !mistakes, lead: [...names, this.en[at]].some(t => t.startsWith(q)) ? 0 : 1, extra: byExtra([...names, this.en[at]], q.length)}) }); return best(hits) }
     const r = raw(text), q = fold(text), found = new Set(); if (!r) return [];
     this.km.forEach((ns, at) => { if (ns.some(t => t.includes(r)) || q && this.sound[at].some(t => t.includes(q))) found.add(at) });
     // the exact spelling comes first. After that a short search goes by the letters, a longer one by the engine, which knows misspelled words better
@@ -101,5 +120,5 @@ class Titles {
     return best(hits);
   }
 }
-globalThis.Leaves = Leaves; globalThis.Titles = Titles; globalThis.tidy = tidy;
+globalThis.Leaves = Leaves; globalThis.Titles = Titles; globalThis.Pages = Pages; globalThis.english = english; globalThis.bare = bare; globalThis.tidy = tidy;
 })();
